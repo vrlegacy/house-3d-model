@@ -1072,7 +1072,7 @@ const heroCam = {yaw: Math.PI, pitch: 0.28, dist: 11};
 const hero = new THREE.Group(); hero.userData.hero = true; hero.visible = false; scene.add(hero);
 {
   const M = c => new THREE.MeshStandardMaterial({color: c, roughness: 0.8});
-  const skin = M(0xb98a68), shirt = M(0x55704a), jeans = M(0x2e3d55), shoe = M(0xeeeeea), hair = M(0x1b1714);
+  const skin = M(0xb98a68), shirt = M(0xc4161c), jeans = M(0x1d3f8f), shoe = M(0xb3121d), hair = M(0x1b1714);
   const part = (geo, m, x, y, z, parent) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; parent.add(o); return o; };
   const limb = (x, y, parent) => { const g = new THREE.Group(); g.position.set(x, y, 0); parent.add(g); return g; };
   const body = new THREE.Group(); hero.add(body); hero.userData.body = body;
@@ -1123,11 +1123,12 @@ function enterHero(){
   hero.position.y = floorBelow(new THREE.Vector3(hero.position.x, 3, hero.position.z));
   heroCam.yaw = Math.PI; heroCam.pitch = 0.28; heroCam.dist = 11;
   fly = null; setMode('orbit'); controls.enabled = false; controls.autoRotate = false; btn('bSpin').classList.remove('on');
+  H.labels = labels.visible; labels.visible = false;                 // big signs would block the follow camera
   heroOn = true; hero.visible = true; camera.fov = 55; camera.updateProjectionMatrix();
   btn('heroBadge').style.display = 'block'; btn('bHero').classList.add('on');
 }
 function exitHero(){
-  heroOn = false; hero.visible = false; hheld.clear();
+  heroOn = false; hero.visible = false; hheld.clear(); labels.visible = H.labels ?? true;
   btn('heroBadge').style.display = 'none'; btn('bHero').classList.remove('on');
   controls.target.copy(hero.position).add(new THREE.Vector3(0, 4, 0));
   const pos = hero.position.clone().add(new THREE.Vector3(Math.sin(heroCam.yaw) * 30, 28, Math.cos(heroCam.yaw) * 30));
