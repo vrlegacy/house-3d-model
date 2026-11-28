@@ -29,6 +29,7 @@ An interactive 3D model of a 30 × 40 ft house and two renovation options, built
 | Walk | Double-click the ground or a floor. This works like Apple Maps Look Around. |
 | Street view | Drag to look around and pinch to zoom. ↑↓ step forward and back. Esc returns to the overview. |
 | Go to | Sidebar buttons jump to each house or to an eye-level view of a room. |
+| Walk as a person | A third-person character. WASD or arrows move, Shift runs and Space jumps. Walk into a wall to climb it, onto roofs and over the compound wall. Drag to look, scroll to zoom, Esc to exit. |
 | Views | Ground floor only, see-through walls, and toggles for furniture and trees. |
 
 ## Next phase: playable game 🎮
