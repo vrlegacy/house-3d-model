@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>House 3D prototype</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;background:#eef1f4;font-family:-apple-system,system-ui,sans-serif;color:#1d2430}
+  :root{--sb:310px}
+  #app{position:fixed;top:0;bottom:0;right:0;left:var(--sb)}
+  body.sb-collapsed{--sb:46px}
+  .panel{position:fixed;top:0;left:0;bottom:0;width:var(--sb);box-sizing:border-box;overflow-y:auto;background:#fff;
+         border-right:1px solid #d7dde4;padding:14px 16px;font-size:13px;line-height:1.5;z-index:4}
+  .panel h1{font-size:15px;margin:0 0 6px}
+  .panel h2{font-size:12px;margin:8px 0 2px;color:#5b6573;text-transform:uppercase;letter-spacing:.04em}
+  .panel table{border-collapse:collapse;width:100%}
+  .panel td{padding:1px 0}
+  .panel td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .est{color:#b45309;font-weight:500;font-size:11px}
+  .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  button{border:1px solid #cbd2db;background:#fff;border-radius:8px;padding:5px 9px;font-size:12px;cursor:pointer}
+  button.on{background:#1d2430;color:#fff;border-color:#1d2430}
+  .note{margin-top:8px;color:#5b6573;font-size:11px}
+  #tip{position:fixed;pointer-events:none;background:#1d2430;color:#fff;border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.35;display:none;max-width:240px;z-index:5}
+  #tip i{color:#b8e0c2}
+  #streetBadge{position:fixed;top:12px;left:calc(var(--sb) + (100vw - var(--sb)) / 2);transform:translateX(-50%);background:#1d2430e0;color:#fff;font-size:12px;padding:6px 12px;border-radius:20px;display:none;z-index:5;white-space:nowrap}
+  #zoomUI{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:6px;z-index:5}
+  #zoomUI button{width:40px;height:40px;font-size:20px;border-radius:10px;box-shadow:0 2px 8px #0002}
+  .head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .head h1{margin:0}
+  #bPanel{font-size:14px;line-height:1;padding:5px 8px}
+  .panel.collapsed{padding:8px 6px;overflow:hidden}
+  .panel.collapsed > :not(.head), .panel.collapsed h1{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="tip"></div>
+<div id="streetBadge">Street view · drag to look around · scroll to zoom · double-click to walk · ↑↓ step · Esc to exit</div>
+<div id="zoomUI"><button id="zIn" title="Zoom in">+</button><button id="zOut" title="Zoom out">−</button></div>
+<div class="panel">
+  <div class="head"><h1>House prototype</h1><button id="bPanel" title="Hide panel">◀</button></div>
+  <table>
+    <tr><td>House footprint</td><td>30 × 40 ft</td></tr>
+    <tr><td>Built-up area</td><td>1,200 sq ft</td></tr>
+    <tr><td>Ground floor → wooden floor</td><td>11 ft</td></tr>
+    <tr><td>Wall height (eave)</td><td>~13.5 ft <span class="est">est.</span></td></tr>
+    <tr><td>Ridge height</td><td>~20 ft <span class="est">est.</span></td></tr>
+  </table>
+  <h2>Rooms (ground floor)</h2>
+  <table>
+    <tr><td>Left / right split</td><td>20 + 10 ft (full depth)</td></tr><tr><td>Front / back split</td><td>25 + 15 ft</td></tr>
+    <tr><td>Living room · Bedroom-1</td><td>front 20 · 10 ft</td></tr><tr><td>Kitchen</td><td>back 10 ft side</td></tr><tr><td>Washroom + Temple</td><td>7 + 5 × 8 ft</td></tr><tr><td>Side door (to side garden)</td><td>at ~30 ft</td></tr>
+  </table>
+  <h2>New home (renovation, across side road)</h2>
+  <table>
+    <tr><td>Living room</td><td>double height, glass skylight</td></tr>
+    <tr><td>Bedroom-2</td><td>on top of Bedroom-1</td></tr>
+    <tr><td>Stairs</td><td>straight, along front wall</td></tr><tr><td>Walking balcony</td><td>L-shape → Bedroom-2</td></tr><tr><td>Option A · sit-out</td><td>30 × 8 ft</td></tr><tr><td>Option B · L-shaped sit-out</td><td>30×8 + 10×10 ft</td></tr><tr><td>Option B · roof</td><td>solid slab, no skylight</td></tr><tr><td>Option B · front window</td><td>one band: living | Bedroom-2</td></tr><tr><td>Living room</td><td>L-sofa + TV wall</td></tr><tr><td>Bedroom-1 &amp; 2</td><td>queen bed · wardrobe + loft</td></tr><tr><td>Forecourt + gate</td><td>30 × 10 ft</td></tr><tr><td>Compound wall (3 sides)</td><td>7.5 ft</td></tr><tr><td>Trees inside wall</td><td>~15 ft · hover for names</td></tr>
+    <tr><td>Front block height</td><td>~23 ft + parapet <span class="est">est.</span></td></tr>
+  </table>
+  <h2>Plot</h2>
+  <table>
+    <tr><td>Front · back garden</td><td>30×10 · 30×7 ft</td></tr>
+    <tr><td>Side garden (left)</td><td>2 × 40 ft</td></tr>
+    <tr><td>Side road</td><td>10 ft wide</td></tr>
+    <tr><td>Whole plot</td><td>32 × 57 ft</td></tr>
+  </table>
+  <div class="btns">
+    <button id="bRoof" class="on">Roof</button>
+    <button id="bUpper" class="on">Upper floors</button>
+    <button id="bLabels" class="on">Dimensions</button>
+    <button id="bNeighbors" class="on">Neighbours</button>
+    <button id="bGround">Ground floor only</button>
+    <button id="bTrees" class="on">Trees</button>
+    <button id="bFurn" class="on">Furniture</button>
+    <button id="bXray">See-through walls</button>
+  </div>
+  <div class="btns">
+    <button id="vIso">3D</button>
+    <button id="vInside">Inside</button>
+    <button id="vFront">Front</button>
+    <button id="vTop">Top</button>
+    <button id="vSide">Side</button>
+  </div>
+  <h2>Go to</h2>
+  <div class="btns">
+    <button data-go="C">Current home</button><button data-go="A">Option A</button><button data-go="B">Option B</button>
+  </div>
+  <div class="btns">
+    <button data-go="A-living">A · Living</button><button data-go="A-bed1">A · Bedroom-1</button><button data-go="A-bed2">A · Bedroom-2</button>
+    <button data-go="B-living">B · Living</button><button data-go="B-bed1">B · Bedroom-1</button><button data-go="B-bed2">B · Bedroom-2</button>
+    <button data-go="C-living">Current · Living</button>
+  </div>
+  <div class="btns"><button id="bSpin">Auto-rotate 360°</button></div>
+  <div class="note">Drag to rotate (full 360°) · scroll zooms toward the cursor · right-drag or arrow keys to pan.<br>
+  <b>Double-click</b> a floor or the ground to walk there (like Apple Maps Look Around); double-click a wall or object to stand in front of it. In street view, drag to look around and scroll to zoom; Esc returns to the overview.<br>
+  “Inside” hides roofs and upper floors and turns on see-through walls.</div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+"three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- dimensions (feet) ----------
+// x = width (x=0 is the side-garden / side-road edge), z = depth (road at z=0 → back), y = up
+const W = 30, D = 40, SIDE = 2, FRONT = 10, BACK = 7, SIDE_ROAD = 10;
+const PLOT_W = W + SIDE, PLOT_D = FRONT + D + BACK;
+const VER_D = 8;               // open verandah depth (assumed part of the 40 ft)
+const PLINTH = 1;              // floor level above ground
+const FIRST = PLINTH + 11;     // wooden first floor: 11 ft above ground floor (given)
+const EAVE = PLINTH + 13.5;    // estimated
+const RIDGE = PLINTH + 20;     // estimated
+const OH = 1.5, T = 0.75;      // roof overhang, wall thickness (9" brick)
+const z0 = FRONT, zMain = FRONT + VER_D, zBack = FRONT + D, zMid = FRONT + 25;   // front/back split: 25 + 15 ft
+const XSPLIT = 20;             // full-depth inner wall: 20 ft left rooms + 10 ft right rooms
+
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(devicePixelRatio);
+renderer.setSize(app.clientWidth, app.clientHeight);
+renderer.shadowMap.enabled = true;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xdfe8f1);
+const camera = new THREE.PerspectiveCamera(45, app.clientWidth/app.clientHeight, 0.1, 2000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.62;             // can look up inside rooms; camera height is clamped above ground
+controls.minDistance = 0.3; controls.maxDistance = 450;
+controls.enableZoom = false;                         // zoom is handled by our own trackpad-friendly wheel handler
+controls.dampingFactor = 0.08; controls.rotateSpeed = 0.9; controls.zoomSpeed = 0.6;   // finer scroll steps
+controls.listenToKeyEvents(window); controls.keyPanSpeed = 25;
+const center = new THREE.Vector3(-31, 6, PLOT_D/2);  // middle of the three plots
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a9a7a, 0.95));
+const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+sun.position.set(-40, 90, -30);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-110,right:110,top:110,bottom:-110,far:300});
+scene.add(sun);
+
+const mat = c => new THREE.MeshStandardMaterial({color:c, roughness:0.85});
+function box(w,h,d,color,x,y,z,parent=scene){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), typeof color==='number'?mat(color):color);
+  m.position.set(x+w/2, y+h/2, z+d/2);   // x,y,z = min corner
+  m.castShadow = m.receiveShadow = true;
+  parent.add(m); return m;
+}
+
+// ---------- ground & roads ----------
+box(260,0.1,150,0xb9c2a4,-160,-0.2,-45);                    // surroundings
+box(260,0.12,14,0x8d8f93,-160,-0.15,-16);                   // front road
+box(SIDE_ROAD,0.12,110,0x8d8f93,-SIDE_ROAD,-0.15,-2);      // side road (left)
+const property = new THREE.Group(); scene.add(property);   // one plot: yards + house + roof + room labels
+box(W,0.2,FRONT,0xc9c6bf,SIDE,0,0,property);               // front yard (cement)
+box(W,0.2,BACK,0x7fae5b,SIDE,0,zBack,property);            // back garden
+box(SIDE,0.2,D,0x7fae5b,0,0,z0,property);                  // side garden
+property.add(new THREE.LineLoop(
+  new THREE.BufferGeometry().setFromPoints([[0,0],[PLOT_W,0],[PLOT_W,PLOT_D],[0,PLOT_D]].map(([x,z])=>new THREE.Vector3(x,0.35,z))),
+  new THREE.LineBasicMaterial({color:0xd0342c})));
+
+// ---------- house (local x: 0..W) ----------
+const house = new THREE.Group(); property.add(house); house.position.x = SIDE;
+const mint = 0xbfe3d0, yellow = 0xe9b44c, maroon = 0x7a2433, wood = 0x8a5a36, cream = 0xf1e7d2;
+const EXT = [[PLINTH, 11, mint], [11, EAVE, yellow]];      // exterior wall colour bands
+const INT = [[PLINTH, FIRST, cream]];                      // interior walls go up to the wooden floor
+
+box(W,PLINTH,D,0xb7b2a8,0,0,z0,house);                     // plinth
+box(W,0.6,VER_D,0x55575b,0,PLINTH,z0,house);               // verandah floor
+box(W-2*T,0.05,D-VER_D-2*T,0xa65a45,T,PLINTH,zMain+T,house); // red-oxide floor inside
+
+// wall builder: openings are {a,b,lo,hi} along the wall
+function wall(axis, fixed, from, to, bands, gaps=[], parent=house){
+  const piece = (a,b,ylo,yhi) => {
+    for (const [y1,y2,c] of bands){
+      const lo = Math.max(y1,ylo), hi = Math.min(y2,yhi);
+      if (hi > lo && b > a)
+        axis==='x' ? box(b-a,hi-lo,T,c,a,lo,fixed,parent) : box(T,hi-lo,b-a,c,fixed,lo,a,parent);
+    }
+  };
+  const top = bands.at(-1)[1];
+  const cuts = [...new Set([from, to, ...gaps.flatMap(g => [g.a, g.b])])].filter(v => v >= from && v <= to).sort((p,q)=>p-q);
+  for (let i = 0; i < cuts.length-1; i++){             // vertical strips; openings may stack (door below, window above)
+    const a = cuts[i], b = cuts[i+1], m = (a+b)/2;
+    let y = 0;
+    for (const h of gaps.filter(g => g.a < m && g.b > m).sort((p,q)=>p.lo-q.lo)) { piece(a,b,y,h.lo); y = h.hi; }
+    piece(a,b,y,top);
+  }
+}
+const door = (a,w=3.5) => ({a, b:a+w, lo:PLINTH, hi:PLINTH+7});
+const win  = (a,w=4)   => ({a, b:a+w, lo:PLINTH+3, hi:PLINTH+7});
+const vent = (c)       => ({a:c-1.1, b:c+1.1, lo:FIRST+0.6, hi:FIRST+1.8});
+
+// exterior walls
+wall('x', zMain, 0, W, EXT, [vent(2.5), win(5.5), vent(11), door(13.25), vent(19), win(21.5), vent(27.5)]); // front
+wall('x', zBack-T, 0, W, EXT, []);                                                                   // back
+wall('z', 0, zMain+T, zBack-T, EXT, [win(zMain+4), door(z0+27.25)]);                                       // left: back door centred ~29 ft, in the back-left room
+wall('z', W-T, zMain+T, zBack-T, EXT, []);                                                                 // far side: no windows
+box(W+0.02,0.8,0.1,maroon,-0.01,PLINTH,zMain-0.06,house);  // skirting
+
+// inner walls: 25 + 15 ft front to back, 20 + 10 ft side to side
+wall('x', zMid - T/2, T, W-T, INT, [door(16)]);
+wall('z', XSPLIT - T/2, zMain+T, zBack-T, INT, [door(zMid - T/2 - 4.5), door(zMid+3)]);
+
+// washroom (7 ft) + temple (5 ft): 12 × 8 ft block in the back corner on the side-garden side
+const WR = 7, TP = 5, PD = 8, zP = zBack - PD;
+wall('x', zP - T/2, T, WR + TP, INT, [door(2.25, 2.5), door(WR + 1.25, 2.5)]);   // front of block, one door each
+wall('z', WR + TP - T/2, zP, zBack - T, INT);                                     // block side wall
+wall('z', WR - T/2, zP, zBack - T, INT);                                          // washroom | temple divider
+
+// verandah pillars
+for (const x of [0.5,10,20,29.5]) box(0.7,PLINTH+8.2-1.6,0.7,wood,x-0.35,1.6,z0+0.4,house);
+
+// ---------- wooden first floor ----------
+const upper = new THREE.Group(); upper.position.x = SIDE; property.add(upper);
+const plank = 0x9a6b43;
+box(W-2*T, 0.4, D-VER_D-2*T, plank, T, FIRST, zMain+T, upper);
+for (let z = zMain+2; z < zBack-1; z += 3) box(W-2*T, 0.6, 0.45, 0x6e4528, T, FIRST-0.6, z, upper); // joists
+
+// ---------- roofs (and gables) ----------
+const roof = new THREE.Group(); property.add(roof); roof.position.x = SIDE;
+const gShape = new THREE.Shape([new THREE.Vector2(0,EAVE),new THREE.Vector2(D-VER_D,EAVE),new THREE.Vector2((D-VER_D)/2,RIDGE)]);
+for (const x of [T, W]) {
+  const g = new THREE.Mesh(new THREE.ExtrudeGeometry(gShape,{depth:T,bevelEnabled:false}), mat(yellow));
+  g.rotation.y = -Math.PI/2; g.position.set(x,0,zMain); g.castShadow = true; roof.add(g);
+}
+const span = (D-VER_D)/2, rise = RIDGE-EAVE, ang = Math.atan2(rise, span);
+const slopeLen = (span+OH)/Math.cos(ang);
+const tileMat = mat(0xc2552f);
+for (const s of [-1,1]) {
+  const p = new THREE.Mesh(new THREE.BoxGeometry(W+2*OH, 0.35, slopeLen), tileMat);
+  p.rotation.x = s * ang;
+  p.position.set(W/2, RIDGE - Math.sin(ang)*slopeLen/2 + 0.2, zMain + span + s*Math.cos(ang)*slopeLen/2);
+  p.castShadow = true; roof.add(p);
+}
+box(W+2*OH,0.5,0.6,0x9c3f22,-OH,RIDGE+0.1,zMain+span-0.3,roof);  // ridge cap
+{ // verandah lean-to (corrugated sheet)
+  const hi = 11.2, lo = 9.2, run = VER_D + 1;
+  const a = Math.atan2(hi-lo, run), len = run/Math.cos(a);
+  const sheet = new THREE.Mesh(new THREE.BoxGeometry(W+1, 0.25, len), mat(0xd9d6cf));
+  sheet.rotation.x = -a; sheet.position.set(W/2, (hi+lo)/2, zMain - run/2);
+  sheet.castShadow = true; roof.add(sheet);
+}
+
+// ---------- neighbours (context only) ----------
+const neigh = new THREE.Group(); scene.add(neigh);
+const ghost = new THREE.MeshStandardMaterial({color:0xaab3bd, transparent:true, opacity:0.35});
+box(24,EAVE,D,ghost,-SIDE_ROAD-2*PLOT_W-20-24.5,0,z0,neigh);
+box(20,EAVE+4,D,ghost,PLOT_W+0.3,0,z0,neigh);
+
+// ---------- labels ----------
+const labels = new THREE.Group(); scene.add(labels);
+const roomLabels = new THREE.Group(); property.add(roomLabels);
+function label(text, pos, color='#1d2430', parent=labels, size=1.6){
+  const c = document.createElement('canvas'); const ctx = c.getContext('2d');
+  const fs = 44, font = `600 ${fs}px -apple-system,system-ui,sans-serif`; ctx.font = font;
+  c.width = ctx.measureText(text).width + 28; c.height = fs + 22; ctx.font = font;
+  ctx.fillStyle = '#ffffffe8'; ctx.beginPath(); ctx.roundRect(0,0,c.width,c.height,14); ctx.fill();
+  ctx.fillStyle = color; ctx.textBaseline='middle'; ctx.fillText(text,14,c.height/2+2);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), depthTest:false}));
+  sp.scale.set(c.width/c.height*size, size, 1); sp.position.copy(pos); sp.renderOrder = 10;
+  parent.add(sp); return sp;
+}
+function dim(a, b, text, off){
+  const A = new THREE.Vector3(...a).add(off), B = new THREE.Vector3(...b).add(off);
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([A,B]),
+    new THREE.LineBasicMaterial({color:0x1d2430, depthTest:false}));
+  l.renderOrder = 9; labels.add(l);
+  for (const P of [A,B]) { const t = new THREE.Mesh(new THREE.SphereGeometry(0.25), new THREE.MeshBasicMaterial({color:0x1d2430})); t.position.copy(P); labels.add(t); }
+  label(text, A.clone().lerp(B,0.5).add(new THREE.Vector3(0,1,0)));
+}
+const ft = f => `${f} ft · ${(f*0.3048).toFixed(2)} m`;
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+dim([SIDE,0,0],[PLOT_W,0,0], ft(W), V(0,0.5,-3));
+dim([PLOT_W+1,0,z0],[PLOT_W+1,0,zBack], ft(D), V(5,0.5,0));
+dim([PLOT_W+2,0,0],[PLOT_W+2,0,z0], ft(FRONT)+' front', V(1,0.5,0));
+dim([PLOT_W+2,0,zBack],[PLOT_W+2,0,PLOT_D], ft(BACK)+' back', V(1,0.5,0));
+dim([0,0,PLOT_D+2],[SIDE,0,PLOT_D+2], '2 ft side', V(0,0.5,1));
+dim([PLOT_W+1,PLINTH,zBack-1],[PLOT_W+1,FIRST,zBack-1], '11 ft to wooden floor', V(2,0,0));
+dim([PLOT_W+1,0,zMain+span],[PLOT_W+1,RIDGE,zMain+span], '~20 ft ridge (est.)', V(9,0,0));
+label('ROAD', V(PLOT_W/2, 1.5, -9), '#5b6573');
+label('SIDE ROAD · 10 ft', V(-SIDE_ROAD/2, 1.5, PLOT_D/2), '#5b6573');
+label('Side door', V(-0.5, PLINTH+8.5, z0+29), '#7a2433');
+label('Front door', V(SIDE+15, PLINTH+8.5, zMain-0.5), '#7a2433');
+
+// room labels (shown when wooden floor is hidden)
+const R = (x1,x2,z1,z2,name) => label(`${name} · ${x2-x1}×${z2-z1} ft`, V(SIDE+(x1+x2)/2, PLINTH+3, (z1+z2)/2), '#1d2430', roomLabels, 1.3);
+R(0, XSPLIT, zMain, zMid, 'Living room');
+R(XSPLIT, W, zMain, zMid, 'Bedroom-1');
+R(XSPLIT, W, zMid, zBack, 'Kitchen');
+R(0, WR, zP, zBack, 'Washroom');
+R(WR, WR + TP, zP, zBack, 'Temple');
+label('Back-left hall', V(SIDE + 10, PLINTH + 3, zMid + 3), '#1d2430', roomLabels, 1.3);
+R(0, W, z0, zMain, 'Verandah');
+
+// ---------- new plot across the side road: exact copy of the current home ----------
+const NEW_X = -SIDE_ROAD - PLOT_W;
+const copy = property.clone(); copy.position.x = NEW_X; scene.add(copy);
+const [copyHouse, copyUpper, copyRoof, copyRooms] = [house, upper, roof, roomLabels].map(o => copy.children[property.children.indexOf(o)]);
+label('Current home', V(PLOT_W/2, RIDGE+5, PLOT_D/2), '#1d2430', labels, 2.2);
+label('New home · Option A (sit-out)', V(NEW_X + PLOT_W/2, FIRST + 18, PLOT_D/2), '#b45309', labels, 2.2);
+
+// ---------- NEW HOME: renovation of the copy (old walls kept, front half goes 2-storey) ----------
+// remove the copied old house; yards & plot line stay
+for (const o of [copyHouse, copyUpper, copyRoof, copyRooms]) copy.remove(o);
+const house2 = new THREE.Group(), upper2 = new THREE.Group(), roof2 = new THREE.Group(), rooms2 = new THREE.Group();
+for (const g of [house2, upper2, roof2]) { g.position.x = SIDE; copy.add(g); }
+copy.add(rooms2);
+
+const white = 0xf2f0ea, charcoal = 0x3b3f45, concrete = 0xb9bab6, oak = 0xc89a64;
+const glass = new THREE.MeshStandardMaterial({color:0x9fd3ea, transparent:true, opacity:0.35, roughness:0.05, side:THREE.DoubleSide});
+const FL2 = FIRST + 0.5;          // Bedroom-2 floor level (top of new concrete slab)
+const TOP = FL2 + 10.5;           // underside of new roof slab
+const SLAB = 0.6, PARAPET = 3;
+const zF = zMid + T/2;            // back face of the 2-storey block (the 25 ft cross wall)
+const FULL = [[PLINTH, TOP, white]], OLD = [[PLINTH, EAVE, white]], IN1 = [[PLINTH, FIRST, white]];
+const W2 = (axis, fixed, from, to, bands, gaps=[]) => wall(axis, fixed, from, to, bands, gaps, house2);
+const tallGlass = (a, b) => ({a, b, lo: FIRST + 1, hi: TOP - 1.2});
+
+// --- 2-storey front block: walls raised to the new roof ---
+const FW0 = house2.children.length;
+W2('x', zMain, 0, W, FULL, [door(16), win(21.5), tallGlass(3, 12), {a:22, b:27.5, lo:FL2+3, hi:FL2+7.5}]); // front
+const FW1 = house2.children.length;
+W2('z', 0, zMain+T, zF, FULL, [tallGlass(zMain+3, zMid-3)]);                // living room side wall (stairs run along it)
+W2('z', W-T, zMain+T, zF, FULL);                                            // far side, no windows
+W2('x', zMid - T/2, T, W-T, FULL, [door(16)]);                              // 25 ft wall, now the block's back wall
+const BED_DOOR = 31;                                                        // Bedroom-1 and Bedroom-2 doors line up
+W2('z', XSPLIT - T/2, zMain+T, zMid - T/2, FULL,
+   [door(BED_DOOR), {a:BED_DOOR, b:BED_DOOR+3.5, lo:FL2, hi:FL2+7}]);      // living | bedrooms
+// glass in the big openings
+const livingGlass = box(9, TOP-1.2-FIRST-1, 0.1, glass, 3, FIRST+1, zMain+0.3, house2);
+box(5.5, 4.5, 0.1, glass, 22, FL2+3, zMain+0.3, house2);
+box(0.1, TOP-1.2-FIRST-1, zMid-3-zMain-3, glass, 0.3, FIRST+1, zMain+3, house2);
+
+// --- back part stays single-storey with old walls ---
+W2('z', 0, zF, zBack-T, OLD, [door(z0+27.25)]);                            // side door kept
+W2('z', W-T, zF, zBack-T, OLD);
+W2('x', zBack-T, 0, W, OLD);
+W2('z', XSPLIT - T/2, zF, zBack-T, IN1, [door(zMid+3)]);
+W2('x', zP - T/2, T, WR + TP, IN1, [door(2.25, 2.5), door(WR + 1.25, 2.5)]);
+W2('z', WR + TP - T/2, zP, zBack - T, IN1);
+W2('z', WR - T/2, zP, zBack - T, IN1);
+
+// floors, verandah (modern concrete canopy)
+box(W, PLINTH, D-VER_D, 0xb7b2a8, 0, 0, zMain, house2);                      // plinth under the house
+box(W-2*T, 0.05, D-VER_D-2*T, 0xd8d2c4, T, PLINTH, zMain+T, house2);       // new light floor
+
+// ---------- SIT-OUT (old verandah, 30 × 8 ft) ----------
+const granite = 0xd9d4c7, slat = 0xa8743f, paver = 0x63666b, lawn = 0x6fa152;
+const SO_START = house2.children.length;                                       // sit-out parts start here (removed in Option B)
+box(W, PLINTH, VER_D, 0xb7b2a8, 0, 0, z0, house2);                             // plinth under sit-out
+box(W, 0.6, VER_D, granite, 0, PLINTH, z0, house2);                           // light granite deck
+box(W+1, 0.7, VER_D+1.5, white, -0.5, 10.2, z0-1.5, house2);                  // slim cantilever canopy
+box(W+1, 0.15, 0.6, charcoal, -0.5, 10.05, z0-1.5, house2);                   // dark fascia line
+for (const x of [0.6, 29.4]) box(0.35, 10.2-1.6, 0.35, charcoal, x-0.17, 1.6, z0+0.3, house2); // 2 slim steel posts
+for (let i = 0; i < 14; i++) box(0.25, 10.2-1.6, 0.35, slat, W-0.6, 1.6, z0+0.3+i*0.55, house2); // wooden slat screen (Bedroom-1 end)
+box(6, 0.35, 1.6, slat, 1.5, PLINTH+0.6+1.2, zMain-1.7, house2);              // built-in bench
+box(6, 1.2, 1.4, charcoal, 1.6, PLINTH+0.6, zMain-1.6, house2);
+for (const [x,y,z,w,d] of [[14.5,0.2,8.6,8,1.4],[14.5,0.2,9.3,8,0.7]])        // 2 entrance steps in front of the door
+  box(w, (z===8.6?0.7:1.4), d, granite, x, y, z, house2);
+const SO_END = house2.children.length;
+
+// ---------- FORECOURT (old front yard, 30 × 10 ft) ----------
+const markFront = from => { for (const o of house2.children.slice(from)) o.userData.front = true; };
+let F0 = house2.children.length;
+box(W-8, 0.06, 8.6, paver, 8, 0.2, 0, house2);                                // paver parking pad (car or 2–3 bikes)
+for (let x = 9; x < W; x += 2) box(0.06, 0.07, 8.6, 0x55585c, x, 0.2, 0, house2); // paver joints
+box(8, 0.08, 8.6, lawn, 0, 0.2, 0, house2);                                   // lawn corner
+box(8, 1.2, 1.2, charcoal, 0, 0.2, 8.6, house2);                               // planter along sit-out edge
+box(7.6, 0.3, 0.9, lawn, 0.2, 1.4, 8.75, house2);
+markFront(F0);
+// ---------- COMPOUND WALL (7.5 ft) on 3 sides: front, side-garden side, back ----------
+const CW = 7.5, CT = 0.6, xEdge = -SIDE, zEnd = PLOT_D;      // plot edges in house-local coords
+const GATE_A = 12, GATE_B = 26;
+const cwall = (w, d, x, z, parent=house2) => { box(w, CW, d, white, x, 0.2, z, parent); box(w + 0.2, 0.25, d + 0.2, charcoal, x - 0.1, CW + 0.2, z - 0.1, parent); };
+cwall(CT, zEnd + CT, xEdge, -CT);                           // side-garden side (full depth)
+cwall(W - xEdge, CT, xEdge, zEnd - CT);                     // back
+cwall(CT, z0 + CT, W - CT, -CT);                            // far side, front garden (closes the corner)
+cwall(CT, zEnd - zBack, W - CT, zBack);                     // far side, back garden
+F0 = house2.children.length;
+cwall(GATE_A - xEdge, CT, xEdge, -CT);                      // front, gate side-garden half
+cwall(W - GATE_B, CT, GATE_B, -CT);                         // front, other half
+for (let x = GATE_A + 0.2; x < GATE_B; x += 0.6) box(0.15, CW, 0.15, charcoal, x, 0.2, -0.4, house2); // sliding gate slats
+box(GATE_B - GATE_A, 0.25, 0.2, charcoal, GATE_A, CW + 0.2, -0.45, house2);
+markFront(F0);
+
+// ---------- TREES (inside, along the wall) & PLANTS (outside, along the road) ----------
+// each carries userData.plant so hovering shows its name
+const PLANTS = {
+  neem:   {name:'Neem', sci:'Azadirachta indica', note:'broad canopy, strong dust & pollution filter'},
+  mast:   {name:'Mast tree / Ashoka', sci:'Polyalthia longifolia', note:'tall, narrow, dense — classic road-side screen'},
+  honge:  {name:'Honge / Pongamia', sci:'Millettia pinnata', note:'hardy Bengaluru shade tree, tolerates traffic fumes'},
+  bougain:{name:'Bougainvillea', sci:'Bougainvillea glabra', note:'climber/shrub, thorny hedge, low water'},
+  ixora:  {name:'Ixora', sci:'Ixora coccinea', note:'compact flowering hedge'},
+  areca:  {name:'Areca palm', sci:'Dypsis lutescens', note:'air-purifying palm clump'},
+  snake:  {name:'Snake plant', sci:'Dracaena trifasciata', note:'air-purifying, very low maintenance'},
+  bamboo: {name:'Golden bamboo', sci:'Bambusa vulgaris ‘Striata’', note:'dense, fast-growing dust screen (in a planter)'},
+  greenwall:{name:'Vertical garden (green wall)', sci:'Pothos, Syngonium, Boston fern', note:'baffle in line with the gate — stops road dust blowing straight at the front door'},
+};
+function plantGroup(kind, x, z, parent=house2){
+  const g = new THREE.Group(); g.position.set(x, 0.2, z);
+  g.userData.plant = kind; parent.add(g); return g;
+}
+const add = (g, geo, color, y, sy=1) => { const m = new THREE.Mesh(geo, mat(color)); m.position.y = y; m.scale.y = sy; m.castShadow = true; g.add(m); return m; };
+function tree(kind, x, z, parent=house2){
+  const g = plantGroup(kind, x, z, parent);
+  if (kind === 'mast') {                                   // ~15 ft columnar
+    add(g, new THREE.CylinderGeometry(0.15, 0.22, 3), 0x5b4026, 1.5);
+    add(g, new THREE.ConeGeometry(1.0, 12.5, 10), 0x2f6b34, 3 + 6.25 - 0.5);
+  } else if (kind === 'neem') {                            // ~15 ft, round crown
+    add(g, new THREE.CylinderGeometry(0.35, 0.5, 8), 0x6b4a2b, 4);
+    add(g, new THREE.SphereGeometry(3.6, 16, 12), 0x4f8a3c, 11.2, 0.95);
+  } else if (kind === 'honge') {                           // ~14 ft, umbrella crown
+    add(g, new THREE.CylinderGeometry(0.3, 0.45, 7.5), 0x6b4a2b, 3.75);
+    add(g, new THREE.SphereGeometry(3.2, 16, 12), 0x3f7d3a, 10.8, 0.75);
+  }
+}
+function plant(kind, x, z, parent=house2){
+  const g = plantGroup(kind, x, z, parent);
+  if (kind === 'bougain') { add(g, new THREE.SphereGeometry(1.4, 12, 10), 0x4c8a3a, 1.6, 1.1); add(g, new THREE.SphereGeometry(1.0, 10, 8), 0xc2187a, 2.6, 0.8); }
+  else if (kind === 'ixora') { add(g, new THREE.SphereGeometry(1.1, 12, 10), 0x3f7a35, 1.2); add(g, new THREE.SphereGeometry(0.8, 10, 8), 0xd8382c, 1.9, 0.6); }
+  else if (kind === 'areca') { for (const [dx,dz,h] of [[0,0,6],[0.5,0.3,5],[-0.4,0.2,4.5]]) { const s = add(g, new THREE.ConeGeometry(0.9, h, 8), 0x6aa84f, h/2); s.position.x = dx; s.position.z = dz; } }
+  else if (kind === 'bamboo') {
+    for (let i = 0; i < 9; i++) { const h = 9 + (i % 3); const c = add(g, new THREE.CylinderGeometry(0.08, 0.1, h, 6), 0xb3c24a, h/2); c.position.x = Math.cos(i*2.4)*0.6; c.position.z = Math.sin(i*2.4)*0.6; }
+    add(g, new THREE.SphereGeometry(1.5, 10, 8), 0x5e9a3c, 9.2, 1.6);
+    add(g, new THREE.CylinderGeometry(1.1, 1.0, 1.2, 12), charcoal, 0.6);                       // planter
+  }
+  else if (kind === 'greenwall') {                                                              // 6 ft wide × ~6 ft tall
+    add(g, new THREE.BoxGeometry(6, 1.2, 1.0), charcoal, 0.6);
+    add(g, new THREE.BoxGeometry(5.8, 4.8, 0.5), 0x3f7f3a, 3.6);
+    for (let i = 0; i < 10; i++) { const f = add(g, new THREE.SphereGeometry(0.35, 8, 6), i % 2 ? 0x77b255 : 0x2f6b34, 1.8 + (i*1.7)%4.2); f.position.x = -2.5 + (i*1.3)%5; f.position.z = -0.35; }
+  }
+  else if (kind === 'snake') { for (let i = 0; i < 6; i++) { const l = add(g, new THREE.BoxGeometry(0.15, 2.6, 0.5), 0x3c6e3a, 1.3); l.position.x = (i%3-1)*0.35; l.rotation.y = i; } }
+}
+// inside: front row (either side of the gate), side-garden row, back row
+F0 = house2.children.length;
+tree('neem', 4, 4.5);
+tree('mast', 9.8, 1.2);
+tree('mast', 28.6, 1.2);
+markFront(F0);
+for (let z = 13; z <= 49; z += 6) tree('mast', xEdge + CT + 0.75, z);
+// outside: plants along the road face of the front compound wall (gate kept clear)
+const outside = ['bougain','areca','ixora','snake'];
+function roadPlants(gA, gB, parent=house2){
+  let n = 0;
+  for (let x = xEdge + 1; x < gA - 0.5; x += 2.6) plant(outside[n++ % 4], x, -CT - 1.1, parent);
+  for (let x = gB + 1.2; x < W; x += 2.6) plant(outside[n++ % 4], x, -CT - 1.1, parent);
+}
+F0 = house2.children.length;
+roadPlants(GATE_A, GATE_B);
+// dust screen between gate and front door: green-wall baffle + bamboo + areca
+plant('greenwall', 17.75, 4.3);                       // in line with gate & door; walk around either side
+plant('bamboo', 1.5, 1.4); plant('bamboo', 6.5, 1.4); // inside the front wall, gate's side-garden half
+plant('areca', 27.2, 1.4);                            // inside the front wall, far half
+plant('areca', 13.3, 7.8); plant('areca', 23.8, 7.8); // either side of the entrance steps
+
+// ---------- one car parked in the front garden, lined up with the gate ----------
+function parkCar(x, z, parent=house2){
+  const car = new THREE.Group(); car.position.set(x, 0.26, z); parent.add(car);
+  const paint = 0x2f5fa8;
+  add(car, new THREE.BoxGeometry(13.5, 1.9, 5.7), paint, 2.0);                      // body
+  const cab = add(car, new THREE.BoxGeometry(7.2, 1.7, 5.2), 0x1f2833, 3.75); cab.position.x = -0.6; // cabin / glass
+  for (const [wx, wz] of [[-4.3,-2.6],[4.3,-2.6],[-4.3,2.6],[4.3,2.6]]) {
+    const wh = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.7, 16), mat(0x18191b));
+    wh.rotation.x = Math.PI/2; wh.position.set(wx, 1.05, wz); car.add(wh);
+  }
+  car.userData.plant = 'car';
+}
+markFront(F0);
+PLANTS.car = {name:'Parked car', sci:'hatchback/sedan · ~13.5 × 5.7 ft', note:'parallel to the house, in line with the gate'};
+
+// --- Bedroom-2 floor slab (exactly above Bedroom-1) + back loft (old wooden floor kept) ---
+box(W-T-XSPLIT-T/2, FL2-FIRST, zMid-T/2-zMain-T, concrete, XSPLIT+T/2, FIRST, zMain+T, upper2);
+box(W-2*T, 0.4, zBack-T-zF, plank, T, FIRST, zF, upper2);
+
+// --- straight staircase along the front wall (red area in sketch) + L-shaped walking balcony ---
+const SW = 3.5, RISERS = 18, stepH = (FL2 - PLINTH) / RISERS;
+const zIn = zMain + T;                                // inside face of front wall
+const xTop = T + SW;                                  // stair arrives at the front corner on the side-garden wall
+const xBottom = 15.5;                                 // first step, clear of the (moved) front door
+const tread = (xBottom - xTop) / (RISERS - 1);
+for (let i = 0; i < RISERS - 1; i++)                  // step i: highest near the corner
+  box(tread, stepH*(RISERS-1-i), SW, oak, xTop + i*tread, PLINTH, zIn, house2).userData.solid = true;
+// walking balcony (L): front corner → along side-garden wall → along 25 ft wall → Bedroom-2 door
+const zLand = zMid - T/2 - SW, BAL = FL2 - FIRST + 0.4;
+box(SW, BAL, zMid - T/2 - zIn, concrete, T, FIRST - 0.4, zIn, house2);              // leg along side wall
+box(XSPLIT - T/2 - xTop, BAL, SW, concrete, xTop, FIRST - 0.4, zLand, house2);      // leg along 25 ft wall
+// glass railings (3 ft)
+function rail(ax, az, ay, bx, bz, by){
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([ax,ay,az, bx,by,bz, bx,by+3,bz, ax,ay,az, bx,by+3,bz, ax,ay+3,az], 3));
+  g.computeVertexNormals(); house2.add(new THREE.Mesh(g, glass));
+}
+rail(xBottom, zIn+SW, PLINTH+stepH, xTop, zIn+SW, FL2);                     // stair open side
+rail(xTop, zIn+SW, FL2, xTop, zLand, FL2);                                  // balcony, side-wall leg
+rail(xTop, zLand, FL2, XSPLIT - T/2, zLand, FL2);                           // balcony, 25 ft wall leg
+// --- new roof: concrete slab with glass skylight over the double-height living room ---
+const SK = {x1:6, x2:16, z1:zMain+3, z2:zLand-1};                          // skylight opening
+const yR = TOP;
+box(W, SLAB, SK.z1-zMain, concrete, 0, yR, zMain, roof2);
+box(W, SLAB, zF-SK.z2, concrete, 0, yR, SK.z2, roof2);
+box(SK.x1, SLAB, SK.z2-SK.z1, concrete, 0, yR, SK.z1, roof2);
+box(W-SK.x2, SLAB, SK.z2-SK.z1, concrete, SK.x2, yR, SK.z1, roof2);
+const skyGlass = box(SK.x2-SK.x1, 0.15, SK.z2-SK.z1, glass, SK.x1, yR+SLAB-0.15, SK.z1, roof2);
+for (const [w,d,x,z] of [[W,T,0,zMain],[W,T,0,zF-T],[T,zF-zMain,0,zMain],[T,zF-zMain,W-T,zMain]])
+  box(w, PARAPET, d, white, x, yR+SLAB, z, roof2);                          // parapet
+// back part keeps a tiled lean-to roof against the new block
+{
+  const hi = EAVE + 3, run = zBack + OH - zF, a = Math.atan2(hi - EAVE + OH*3/15, run), len = run/Math.cos(a);
+  const p = new THREE.Mesh(new THREE.BoxGeometry(W+2*OH, 0.35, len), tileMat);
+  p.rotation.x = a; p.position.set(W/2, hi - Math.sin(a)*len/2, zF + run/2); p.castShadow = true; roof2.add(p);
+  const tri = new THREE.Shape([new THREE.Vector2(0,EAVE), new THREE.Vector2(zBack-zF,EAVE), new THREE.Vector2(0,hi)]);
+  for (const x of [T, W]) {
+    const g = new THREE.Mesh(new THREE.ExtrudeGeometry(tri,{depth:T,bevelEnabled:false}), mat(white));
+    g.rotation.y = -Math.PI/2; g.position.set(x,0,zF); roof2.add(g);
+  }
+}
+
+// room labels for the new home
+const R2 = (x1,x2,z1,z2,name,y=PLINTH+3) => label(`${name} · ${x2-x1}×${z2-z1} ft`, V(SIDE+(x1+x2)/2, y, (z1+z2)/2), '#1d2430', rooms2, 1.3);
+R2(0, XSPLIT, zMain, zMid, 'Living room (double height)');
+R2(XSPLIT, W, zMain, zMid, 'Bedroom-1');
+R2(XSPLIT, W, zMain, zMid, 'Bedroom-2', FL2+3);
+R2(XSPLIT, W, zMid, zBack, 'Kitchen');
+R2(0, WR, zP, zBack, 'Washroom');
+R2(WR, WR+TP, zP, zBack, 'Temple');
+const sitoutLabel = label('Sit-out · 30×8 ft', V(SIDE+W/2-4, PLINTH+4, z0+VER_D/2), '#1d2430', rooms2, 1.3);
+const forecourtLabel = label('Forecourt · parking · 30×10 ft', V(SIDE+19, 2.5, 4), '#1d2430', rooms2, 1.3);
+const gateLabel = label('Sliding gate', V(SIDE+(GATE_A+GATE_B)/2, CW+1.5, -0.5), '#7a2433', rooms2, 1.3);
+label('Stairs', V(SIDE+(xTop+xBottom)/2, PLINTH+8, zIn+SW/2), '#7a2433', rooms2, 1.3);
+label('Front door', V(SIDE+17.75, PLINTH+8.5, zMain-0.5), '#7a2433', rooms2, 1.3);
+label('Walking balcony', V(SIDE+T+SW/2, FL2+4, (zIn+zLand)/2), '#7a2433', rooms2, 1.3);
+label('Glass skylight', V(NEW_X+SIDE+(SK.x1+SK.x2)/2, yR+3, (SK.z1+SK.z2)/2), '#0e7490', labels, 1.4);
+
+dim([SIDE,PLINTH+0.2,zMid-1.5],[SIDE+XSPLIT,PLINTH+0.2,zMid-1.5], '20 ft', V(0,0,0));
+dim([SIDE+XSPLIT,PLINTH+0.2,zMid-1.5],[PLOT_W,PLINTH+0.2,zMid-1.5], '10 ft', V(0,0,0));
+dim([SIDE+5,PLINTH+0.2,z0],[SIDE+5,PLINTH+0.2,zMid], '25 ft', V(0,0,0));
+dim([SIDE+5,PLINTH+0.2,zMid],[SIDE+5,PLINTH+0.2,zBack], '15 ft', V(0,0,0));
+
+// ---------- INTERIORS (both renovations): living room, Bedroom-1, Bedroom-2 ----------
+const furn2 = new THREE.Group(); furn2.position.x = SIDE; copy.add(furn2);        // ground floor furniture
+const furnUp = new THREE.Group(); upper2.add(furnUp);                              // Bedroom-2 furniture (hides with upper floors)
+Object.assign(PLANTS, {
+  sofa:    {name:'L-shaped sofa', sci:'8 ft 3-seater + 6 ft return', note:'back to the entry passage, facing the TV wall'},
+  tv:      {name:'TV wall', sci:'55″ TV on fluted wood panel + floating console', note:'on the long side wall; ~10 ft viewing distance'},
+  coffee:  {name:'Coffee table + rug', sci:'3 × 4 ft table on 7 × 9 ft rug', note:''},
+  pendant: {name:'Pendant light cluster', sci:'hangs in the double-height space', note:'under the glass skylight'},
+  fiddle:  {name:'Indoor plant', sci:'Fiddle-leaf fig (Ficus lyrata)', note:'likes the bright skylight corner'},
+  bed:     {name:'Queen bed (2 people)', sci:'5 × 6.5 ft, upholstered headboard', note:'headboard on the windowless side wall'},
+  side:    {name:'Bedside tables + lamps', sci:'one each side of the bed', note:''},
+  wardrobe:{name:'Wall-to-wall wardrobe', sci:'7 ft wardrobe + loft storage to the ceiling', note:'full width of the back wall, 2 ft deep'},
+  overhead:{name:'Overhead cabinets', sci:'above the headboard, 7 ft up to ceiling', note:'extra vertical storage'},
+  dresser: {name:'Dresser + mirror', sci:'2.5 ft wide', note:''},
+});
+const item = (kind, parent) => { const g = new THREE.Group(); g.userData.plant = kind; g.userData.furn = true; parent.add(g); return g; };
+const fabric = 0x9aa0a6, walnut = 0x6e4b33, linen = 0xf3efe6;
+
+// --- Living room (x 0.75–19.6, z 18.75–34.6). Passage kept clear: front door → Bedroom-1 door & back hall (x 15.5–19.6)
+{
+  const y = PLINTH, wallX = T;
+  let g = item('tv', furn2);
+  box(0.2, 8.5, 9.5, 0x8b6340, wallX, y, 23.8, g);                       // fluted wood feature panel
+  for (let z = 24; z < 33.2; z += 0.45) box(0.08, 8.5, 0.08, 0x5e4129, wallX + 0.2, y, z, g);
+  box(0.15, 2.3, 4.0, 0x111214, wallX + 0.25, y + 3.4, 26.5, g);           // 55″ TV
+  box(1.5, 1.2, 7, walnut, wallX + 0.25, y + 0.5, 25, g);                  // floating console
+  g = item('sofa', furn2);
+  box(2.8, 1.3, 7.5, 0x6d7077, 11.2, y, 24, g);  box(2.8, 0.35, 7.5, fabric, 11.2, y + 1.3, 24, g);   // 3-seater
+  box(0.7, 1.7, 7.5, fabric, 13.3, y + 1.3, 24, g);  box(2.8, 0.8, 0.6, fabric, 11.2, y + 1.3, 24, g);
+  box(6, 1.3, 2.8, 0x6d7077, 8, y, 31.5, g);  box(6, 0.35, 2.8, fabric, 8, y + 1.3, 31.5, g);       // return
+  box(6, 1.7, 0.7, fabric, 8, y + 1.3, 33.6, g);  box(0.6, 0.8, 2.8, fabric, 8, y + 1.3, 31.5, g);
+  for (const [x, z] of [[12.4, 25.5], [12.4, 29], [10, 32.3]]) box(1.4, 1.2, 0.5, 0xc9a25b, x, y + 1.6, z, g);  // accent cushions
+  g = item('coffee', furn2);
+  box(7, 0.04, 9, 0xd9cdb8, 3.5, y + 0.06, 24, g);                       // rug
+  box(3, 1.3, 4, walnut, 6.2, y, 26.5, g);  box(3.2, 0.12, 4.2, 0xe8e2d6, 6.1, y + 1.3, 26.4, g);
+  g = item('pendant', furn2);
+  for (const [x, z, h] of [[8, 27, 15], [10, 25.5, 14], [9.2, 28.8, 13.5]]) {
+    box(0.04, TOP - h, 0.04, 0x222222, x, h, z, g);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.7, 16, 12), new THREE.MeshStandardMaterial({color:0xfff1cc, emissive:0xffd98a, emissiveIntensity:0.6})); b.position.set(x, h, z); g.add(b);
+  }
+  g = item('fiddle', furn2);
+  box(1.4, 1.4, 1.4, charcoal, 1.2, y, 33.1, g);
+  const leaf = new THREE.Mesh(new THREE.SphereGeometry(1.4, 12, 10), mat(0x3f7f3a)); leaf.scale.y = 1.6; leaf.position.set(1.9, y + 4.2, 33.8); g.add(leaf);
+}
+
+// --- Master bedroom (Bedroom-1 ground floor, Bedroom-2 exactly above): x 20.4–29.25, z 18.75–34.6
+function masterBedroom(parent, y, ceil){
+  const xr = W - T, xl = XSPLIT + T/2;
+  let g = item('bed', parent);
+  box(0.25, 4.2, 7, 0x8a7b6a, xr - 0.25, y, 21, g);                       // headboard on the windowless side wall
+  box(6.3, 1.2, 5, walnut, xr - 0.25 - 6.3, y, 22, g);                      // bed base
+  box(6.2, 0.7, 4.9, linen, xr - 0.25 - 6.2, y + 1.2, 22.05, g);           // mattress
+  box(4.4, 0.25, 5.1, 0x5c7fa6, xr - 0.25 - 6.25, y + 1.9, 21.95, g);       // duvet
+  for (const z of [22.3, 24.6]) box(1.1, 0.5, 2.1, 0xffffff, xr - 1.5, y + 1.9, z, g); // pillows
+  g = item('side', parent);
+  for (const z of [20.2, 27.3]) {
+    box(1.5, 1.8, 1.5, walnut, xr - 1.6, y, z, g);
+    box(0.5, 1.4, 0.5, 0xf4e3c0, xr - 1.1, y + 1.8, z + 0.5, g);
+  }
+  g = item('overhead', parent);
+  box(1.3, ceil - 0.2 - (y + 7.2), 9, 0xe9e4dc, xr - 1.3, y + 7.2, 19.5, g);  // cabinets above the headboard wall
+  for (let z = 19.5 + 1.8; z < 28.5; z += 1.8) box(0.05, ceil - 0.2 - (y + 7.2), 0.05, 0x9c9488, xr - 1.35, y + 7.2, z, g);
+  g = item('wardrobe', parent);
+  const wx = xl + 2.1, wd = 2, wz = zMid - T/2 - wd;                        // starts after the door swing
+  box(xr - wx, 7, wd, 0xc89a64, wx, y, wz, g);                              // wardrobe
+  box(xr - wx, ceil - 0.2 - (y + 7.1), wd, 0xe9e4dc, wx, y + 7.1, wz, g);    // loft storage to the ceiling
+  for (let x = wx + 1.7; x < xr - 0.2; x += 1.7) box(0.05, ceil - 0.2 - y, 0.05, 0x5e4129, x, y, wz - 0.03, g);  // shutter lines
+  for (let x = wx + 1.45; x < xr; x += 1.7) box(0.08, 1.2, 0.08, 0x2a2a2a, x, y + 3.2, wz - 0.1, g);         // handles
+  g = item('dresser', parent);
+  box(1.3, 2.6, 2.5, walnut, xr - 1.3, y, 29, g);
+  box(0.06, 3, 2, 0xcfe6f2, xr - 0.06, y + 3.2, 29.25, g);                   // mirror
+}
+masterBedroom(furn2, PLINTH, FIRST);
+masterBedroom(furnUp, FL2, TOP);
+const R2f = (name, x, y, z) => label(name, V(SIDE + x, y, z), '#5b6573', rooms2, 1.1);
+R2f('TV wall', 2, PLINTH + 7, 28.5);  R2f('Sofa', 12.5, PLINTH + 3.5, 28);
+R2f('Queen bed', 26, PLINTH + 3.5, 24.5);  R2f('Wardrobe + loft', 25, PLINTH + 9, 33);
+
+// ---------- OPTION B: same renovated home, next plot to the right, no sit-out ----------
+const GAP_AB = 20;                                   // open ground between Option A and Option B
+const NEW3_X = NEW_X - PLOT_W - GAP_AB;
+const copy3 = copy.clone(); copy3.position.x = NEW3_X; scene.add(copy3);
+const [house3, upper3, roof3, rooms3] = [house2, upper2, roof2, rooms2].map(o => copy3.children[copy.children.indexOf(o)]);
+const soParts = house3.children.slice(SO_START, SO_END);
+const winParts = house3.children.slice(FW0, FW1).concat(house3.children[house2.children.indexOf(livingGlass)]);
+for (const m of [...soParts, ...winParts]) house3.remove(m);
+// Option B: no glass skylight — solid concrete roof slab
+roof3.remove(roof3.children[roof2.children.indexOf(skyGlass)]);
+box(SK.x2-SK.x1, SLAB, SK.z2-SK.z1, concrete, SK.x1, yR, SK.z1, roof3);
+const [furn3, furnUp3] = [copy3.children[copy.children.indexOf(furn2)], upper3.children[upper2.children.indexOf(furnUp)]];
+
+// Option B front wall (east, sunrise side): tall double-height window shaded by VERTICAL fins.
+// Low morning sun on an east face slips under horizontal chajjas, so vertical fins + deep frame do the shading;
+// a top band of operable louvres lets hot air escape from the double-height room (stack effect).
+// ONE continuous window across the upper front: the inner 20|10 wall meets it from inside,
+// so its left part lights the double-height living room and its right part is Bedroom-2's window.
+const WX1 = 2.5, WX2 = 28, WY1 = FL2 + 2.5, WY2 = TOP - 0.6, MID = XSPLIT - T/2;
+wall('x', zMain, 0, W, FULL, [door(16), win(21.5), {a:WX1, b:WX2, lo:WY1, hi:WY2}], house3);
+{
+  const g = new THREE.Group(); g.userData.plant = 'finwindow'; house3.add(g);
+  const H = WY2 - WY1, finWood = 0xa0703f, DEPTH = 2;
+  box(MID - WX1, H - 1.6, 0.1, glass, WX1, WY1, zMain + 0.35, g);                              // living-room half
+  box(WX2 - MID - T, H - 1.6, 0.1, glass, MID + T, WY1, zMain + 0.35, g);                       // Bedroom-2 half
+  for (let k = 0; k < 7; k++) box(WX2 - WX1, 0.08, 0.5, 0x2c3035, WX1, WY2 - 1.5 + k * 0.21, zMain + 0.1, g); // top louvre band (operable)
+  box(T, H, 0.4, charcoal, MID, WY1, zMain + 0.2, g);                                           // wide mullion where the inner wall meets the glass
+  for (const x of [WX1, (WX1 + MID)/2, MID + T + (WX2 - MID - T)/2, WX2 - 0.15]) box(0.15, H, 0.3, charcoal, x, WY1, zMain + 0.25, g);
+  box(WX2 - WX1, 0.15, 0.3, charcoal, WX1, WY2 - 1.6, zMain + 0.25, g);                         // transom under the louvres
+  box(WX2 - WX1 + 1, 0.5, DEPTH, charcoal, WX1 - 0.5, WY2, zMain - DEPTH, g);                   // deep frame: top
+  box(WX2 - WX1 + 1, 0.4, DEPTH, charcoal, WX1 - 0.5, WY1 - 0.4, zMain - DEPTH, g);             // bottom
+  for (const x of [WX1 - 0.5, WX2]) box(0.5, H, DEPTH, charcoal, x, WY1, zMain - DEPTH, g);      // sides
+  for (let x = WX1 + 0.6; x < WX2 - 0.3; x += 0.9) box(0.15, H, 1.7, finWood, x, WY1, zMain - 1.8, g); // vertical fins
+}
+PLANTS.finwindow = {name:'Single front window (east) with vertical fins', sci:'25.5 × ~8 ft · split inside: living room | Bedroom-2', note:'fins block low morning sun & glare; top louvres vent hot air'};
+for (const l of [sitoutLabel, forecourtLabel, gateLabel].map(l => rooms3.children[rooms2.children.indexOf(l)])) rooms3.remove(l);
+// Option B front: L-shaped sit-out = old 30×8 strip + 10 ft in front of Bedroom-1 out to the road wall
+for (const o of house3.children.filter(o => o.userData.front)) house3.remove(o);
+{
+  const B = (w,h,d,c,x,y,z) => box(w,h,d,c,x,y,z,house3);
+  const LX = XSPLIT, DECK = PLINTH + 0.6;            // leg is in front of Bedroom-1 (x 20 → 30)
+  B(W, PLINTH, VER_D, 0xb7b2a8, 0, 0, z0);  B(W, 0.6, VER_D, granite, 0, PLINTH, z0);   // strip along the house
+  B(W - LX, DECK, z0, granite, LX, 0, 0);                                               // leg out to the compound wall
+  B(W + 0.5, 0.7, VER_D + 1, white, -0.25, 10.2, z0 - 1);                               // canopy over the strip
+  B(W - LX + 0.25, 0.7, z0 - 1, white, LX - 0.25, 10.2, 0);                             // canopy over the leg
+  for (const [x, z] of [[0.4, z0 + 0.2], [LX + 0.2, 0.3], [LX + 0.2, z0 - 1.2]])
+    B(0.35, 10.2 - DECK, 0.35, charcoal, x - 0.17, DECK, z, );                          // slim steel posts
+  B(1.6, 0.35, 6, slat, W - 2.4, DECK + 1.2, 1.5);  B(1.4, 1.2, 6, charcoal, W - 2.3, DECK, 1.5);   // bench along the far wall
+  B(6, 0.35, 1.6, slat, 1.5, DECK + 1.2, zMain - 1.7);  B(6, 1.2, 1.4, charcoal, 1.6, DECK, zMain - 1.6); // bench by the house
+  B(8, 1.1, 0.6, granite, 9, 0, z0 - 0.6);  B(8, 0.55, 0.6, granite, 9, 0, z0 - 1.2);  // steps down to the forecourt
+  B(1.4, 1.0, 1.4, charcoal, LX + 0.6, DECK, 4.5);  plant('snake', LX + 1.3, 5.2, house3);   // planter on the sit-out
+  // forecourt (x -2 → 20, 10 ft deep): pavers, gate, car, corner trees
+  const GA = 4, GB = 18;
+  B(LX - xEdge - CT, 0.26, z0 - 1.2, paver, xEdge + CT, 0, 0);
+  cwall(GA - xEdge, CT, xEdge, -CT, house3);  cwall(W - GB, CT, GB, -CT, house3);
+  for (let x = GA + 0.2; x < GB; x += 0.6) B(0.15, CW, 0.15, charcoal, x, 0.2, -0.4);
+  B(GB - GA, 0.25, 0.2, charcoal, GA, CW + 0.2, -0.45);
+  tree('mast', xEdge + CT + 0.75, 1.5, house3);  tree('mast', xEdge + CT + 0.75, 7, house3);
+  roadPlants(GA, GB, house3);
+  plant('greenwall', 11, 4.3, house3);                                   // baffle between gate and steps
+  for (const z of [1.5, 4.5, 7.5]) plant('bamboo', LX - 0.9, z, house3); // bamboo line screening the sit-out leg
+  plant('areca', 7.6, 7.9, house3);                                      // beside the steps
+  label('L-shaped sit-out', V(SIDE + 25, DECK + 3, 6), '#1d2430', rooms3, 1.3);
+  label('Forecourt · parking · 20×10 ft', V(SIDE + 8, 2.5, 8), '#1d2430', rooms3, 1.3);
+  label('Sliding gate', V(SIDE + (GA + GB)/2, CW + 1.5, -0.5), '#7a2433', rooms3, 1.3);
+}
+label('New home · Option B (L sit-out)', V(NEW3_X + PLOT_W/2, FIRST + 18, PLOT_D/2), '#b45309', labels, 2.2);
+label(`${GAP_AB} ft gap`, V(NEW_X - GAP_AB/2, 2, PLOT_D/2), '#5b6573', labels, 1.4);
+
+// ---------- UI ----------
+const views = {
+  vIso:   {pos:[-120, 115, -100]},
+  vInside:{pos:[-29, 160, -18], hide:true},
+  vFront: {pos:[-31, 16, -150]},
+  vTop:   {pos:[-31, 260, PLOT_D/2+0.01]},
+  vSide:  {pos:[-200, 16, PLOT_D/2]},
+};
+const btn = id => document.getElementById(id);
+const ROOFS = [roof, roof2, roof3], UPPERS = [upper, upper2, upper3];
+function setVis(id, obj, v){ for (const o of [].concat(obj)) o.visible = v; btn(id).classList.toggle('on', v); }
+// smooth camera flights
+let fly = null;
+// two camera modes: 'orbit' (overview, rotate around a point) and 'street' (Look Around style:
+// you stand still at eye height, drag turns your head, scroll changes zoom/field of view)
+let street = false, yaw = 0, pitch = 0;
+const FOV_STREET = 70, FOV_ORBIT = 45;
+function setMode(m){
+  street = m === 'street';
+  controls.enabled = !street;
+  camera.fov = street ? FOV_STREET : FOV_ORBIT; camera.updateProjectionMatrix();
+  document.getElementById('streetBadge').style.display = street ? 'block' : 'none';
+}
+function flyTo(pos, tgt, mode = street ? 'street' : 'orbit'){
+  const t0 = street ? camera.position.clone().add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(3)) : controls.target.clone();
+  setMode(mode);
+  fly = {p0: camera.position.clone(), t0, p1: new THREE.Vector3(...pos), t1: new THREE.Vector3(...tgt), s: performance.now()};
+}
+function setView(k){
+  const v = views[k];
+  if (v.hide) { setVis('bRoof', ROOFS, false); setVis('bUpper', UPPERS, false); setXray(true); }
+  flyTo(v.pos, center, 'orbit');
+}
+for (const k in views) btn(k).onclick = () => setView(k);
+for (const [id,obj] of [['bRoof',ROOFS],['bUpper',UPPERS],['bLabels',labels],['bNeighbors',neigh]])
+  btn(id).onclick = () => setVis(id, obj, ![].concat(obj)[0].visible);
+camera.position.set(...views.vIso.pos); controls.target.copy(center); controls.update();
+
+// Go-to: whole houses and eye-level room views
+const HX = {C: SIDE, A: NEW_X + SIDE, B: NEW3_X + SIDE};
+const UP = FL2 - PLINTH;
+function goTo(key){
+  const [h, room] = key.split('-'), X = HX[h];
+  if (btn('bGround').classList.contains('on')) btn('bGround').click();          // inside views need full height
+  if (!room) { flyTo([X - 18, 32, -22], [X + 15, 6, 32], 'orbit'); return; }
+  if (room === 'bed2') setVis('bUpper', UPPERS, true);
+  const R = {
+    living: [[X + 17.5, PLINTH + 5.5, 33.5], [X + 6, PLINTH + 7, 24]],
+    bed1:   [[X + 21.2, PLINTH + 5.2, 31.2], [X + 27.5, PLINTH + 3, 23]],
+    bed2:   [[X + 21.2, PLINTH + UP + 5.2, 31.2], [X + 27.5, PLINTH + UP + 3, 23]],
+  }[room];
+  flyTo(...R, 'street');
+}
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => goTo(b.dataset.go));
+// double-click = step there, like Apple Maps Look Around:
+// floor/ground → walk to that spot at eye height, keep your heading; wall/object → stand a few feet in front of it, facing it
+const EYE = 5.3, down = new THREE.Raycaster();
+const pickables = () => scene.children.filter(o => o !== labels && o !== ring);
+function pick(e){
+  const r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+  return ray.intersectObjects(pickables(), true).find(h => h.object.visible && h.object.isMesh && !(h.object.material && h.object.material.opacity < 0.5));
+}
+function floorBelow(p){
+  down.set(new THREE.Vector3(p.x, p.y + 0.3, p.z), new THREE.Vector3(0, -1, 0));
+  const h = down.intersectObjects(pickables(), true).find(h => h.object.visible && h.object.isMesh);
+  return h ? h.point.y : 0;
+}
+const isFloor = h => h.face && h.face.normal.clone().transformDirection(h.object.matrixWorld).y > 0.7;
+renderer.domElement.addEventListener('dblclick', e => {
+  const hit = pick(e); if (!hit) return;
+  const heading = controls.target.clone().sub(camera.position); heading.y = 0;
+  if (heading.lengthSq() < 1e-6) heading.set(0, 0, 1); heading.normalize();
+  let eye, look;
+  if (isFloor(hit)) {
+    eye = hit.point.clone(); eye.y += EYE;
+    look = eye.clone().add(heading.clone().multiplyScalar(3));
+  } else {
+    const toCam = camera.position.clone().sub(hit.point); toCam.y = 0; toCam.normalize();
+    const stand = hit.point.clone().add(toCam.multiplyScalar(6));
+    stand.y = floorBelow(new THREE.Vector3(stand.x, Math.max(hit.point.y, 1), stand.z)) + EYE;
+    eye = stand; look = hit.point.clone();
+    look = eye.clone().add(look.sub(eye).normalize().multiplyScalar(3));
+  }
+  controls.autoRotate = false; btn('bSpin').classList.remove('on');
+  flyTo(eye.toArray(), look.toArray(), 'street');
+});
+// hover ring on floors/ground, like the Look Around step marker
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.25, 40), new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:0.85, depthTest:false}));
+ring.rotation.x = -Math.PI / 2; ring.renderOrder = 20; ring.visible = false; scene.add(ring);
+let ringEvt = null;
+renderer.domElement.addEventListener('pointermove', e => { ringEvt = e; });
+renderer.domElement.addEventListener('pointerleave', () => { ring.visible = false; });
+function updateRing(){
+  if (!ringEvt) return;
+  const h = pick(ringEvt); ringEvt = null;
+  ring.visible = !!(h && isFloor(h));
+  if (ring.visible) ring.position.copy(h.point).add(new THREE.Vector3(0, 0.05, 0));
+}
+// zoom buttons (hold to repeat): orbit = move 25% toward/away from the focus; street view = change field of view
+function zoomStep(f){
+  if (street) { camera.fov = THREE.MathUtils.clamp(camera.fov * (f < 0 ? 0.85 : 1.18), 15, 90); camera.updateProjectionMatrix(); return; }
+  const off = camera.position.clone().sub(controls.target);
+  const d = off.length();
+  if (f < 0 && d < 3) { const fwd = off.clone().normalize().multiplyScalar(-1.5); camera.position.add(fwd); controls.target.add(fwd); return; }
+  camera.position.copy(controls.target).add(off.multiplyScalar(f < 0 ? 0.75 : 1.33));
+}
+for (const [id, f] of [['zIn', -1], ['zOut', 1]]) {
+  let t = null;
+  const go = () => { zoomStep(f); t = setTimeout(go, 120); };
+  btn(id).onpointerdown = () => { fly = null; go(); };
+  for (const ev of ['pointerup', 'pointerleave']) btn(id).addEventListener(ev, () => clearTimeout(t));
+}
+// street-view input: drag to look (the scene follows the mouse), wheel/pinch zooms the field of view
+{
+  const el = renderer.domElement; let drag = null;
+  el.addEventListener('pointerdown', e => { if (street && e.button === 0) { drag = {x: e.clientX, y: e.clientY}; fly = null; el.setPointerCapture(e.pointerId); } });
+  el.addEventListener('pointermove', e => {
+    if (!street || !drag) return;
+    const k = THREE.MathUtils.degToRad(camera.fov) / el.clientHeight;      // 1 px of drag ≈ 1 px of scene, at any zoom
+    yaw += (e.clientX - drag.x) * k; pitch += (e.clientY - drag.y) * k;
+    pitch = THREE.MathUtils.clamp(pitch, -1.35, 1.35);
+    drag = {x: e.clientX, y: e.clientY};
+  });
+  el.addEventListener('pointerup', () => { drag = null; });
+  // ---- trackpad / mouse-wheel zoom (handles pinch = ctrl+wheel in Chrome/Firefox, gesture events in Safari) ----
+  let anchor = null, anchorT = 0;
+  function zoomBy(amount, cx, cy){              // amount > 0 = zoom out, < 0 = zoom in (log scale)
+    if (street) {
+      camera.fov = THREE.MathUtils.clamp(camera.fov * Math.exp(amount), 15, 90);
+      camera.updateProjectionMatrix(); return;
+    }
+    fly = null;
+    const now = performance.now();
+    if (!anchor || now - anchorT > 250) {         // pick the zoom anchor once per gesture: the point under the cursor
+      const r = el.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), camera);
+      const hit = ray.intersectObjects(pickables(), true).find(h => h.object.visible && h.object.isMesh);
+      anchor = hit ? hit.point.clone() : ray.ray.at(camera.position.distanceTo(controls.target), new THREE.Vector3());
+    }
+    anchorT = now;
+    const scale = Math.exp(amount);
+    const dist = camera.position.distanceTo(anchor);
+    if (amount < 0 && dist * scale < 1.5) {       // too close: keep moving forward through it
+      const step = ray.ray.direction.clone().multiplyScalar(Math.max(0.6, -amount * 12));
+      camera.position.add(step); controls.target.add(step); anchor.add(step); return;
+    }
+    if (amount > 0 && dist > 450) return;
+    camera.position.sub(anchor).multiplyScalar(scale).add(anchor);
+    controls.target.sub(anchor).multiplyScalar(scale).add(anchor);
+  }
+  el.addEventListener('wheel', e => {
+    e.preventDefault();                            // also stops the browser page-zoom on pinch
+    let dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+    if (e.ctrlKey) dy *= 3.5;                      // pinch gestures report small deltas — boost them
+    dy = THREE.MathUtils.clamp(dy, -120, 120);
+    zoomBy(dy * 0.0032, e.clientX, e.clientY);
+  }, {passive: false});
+  let gScale = 1, gPos = [0, 0];                   // Safari pinch
+  el.addEventListener('gesturestart', e => { e.preventDefault(); gScale = 1; gPos = [e.clientX, e.clientY]; });
+  el.addEventListener('gesturechange', e => { e.preventDefault(); zoomBy(Math.log(gScale / e.scale) * 1.6, gPos[0], gPos[1]); gScale = e.scale; });
+  el.addEventListener('gestureend', e => e.preventDefault());
+  addEventListener('keydown', e => {
+    if (!street) return;
+    const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+    if (e.key === 'ArrowUp' || e.key === 'w') camera.position.addScaledVector(fwd, 3);
+    else if (e.key === 'ArrowDown' || e.key === 's') camera.position.addScaledVector(fwd, -3);
+    else if (e.key === 'ArrowLeft' || e.key === 'a') yaw += 0.15;
+    else if (e.key === 'ArrowRight' || e.key === 'd') yaw -= 0.15;
+    else if (e.key === 'Escape') {                                          // rise back into the overview
+      const tgt = camera.position.clone().addScaledVector(fwd, 12); tgt.y = 6;
+      const pos = camera.position.clone().addScaledVector(fwd, -30); pos.y = 35;
+      flyTo(pos.toArray(), tgt.toArray(), 'orbit');
+    }
+  });
+}
+btn('bSpin').onclick = () => { controls.autoRotate = !controls.autoRotate; controls.autoRotateSpeed = 1.5; btn('bSpin').classList.toggle('on', controls.autoRotate); };
+
+// ground-floor-only filter: cut everything above ~10 ft so ground-floor rooms are visible
+const groundCut = new THREE.Plane(new THREE.Vector3(0,-1,0), PLINTH + 9.5);
+btn('bGround').onclick = () => {
+  const on = !btn('bGround').classList.contains('on');
+  renderer.clippingPlanes = on ? [groundCut] : [];
+  setVis('bRoof', ROOFS, !on); setVis('bUpper', UPPERS, !on);
+  btn('bGround').classList.toggle('on', on);
+};
+// hover: show tree / plant names
+const tip = document.getElementById('tip'), ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let hoverEvt = null;
+renderer.domElement.addEventListener('pointermove', e => { hoverEvt = e; });
+renderer.domElement.addEventListener('pointerleave', () => { hoverEvt = null; tip.style.display = 'none'; });
+function updateHover(){
+  if (!hoverEvt) return;
+  const e = hoverEvt; hoverEvt = null;
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  let found = null;
+  for (const hit of ray.intersectObjects([copy, copy3], true)) {
+    if (!hit.object.visible) continue;
+    let o = hit.object; while (o && !o.userData.plant) o = o.parent;
+    if (o && o.visible) { found = PLANTS[o.userData.plant]; break; }
+    break;                                              // nearest thing is not a plant
+  }
+  if (found) {
+    tip.innerHTML = `<b>${found.name}</b><br><i>${found.sci}</i><br>${found.note}`;
+    tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; tip.style.display = 'block';
+    renderer.domElement.style.cursor = 'help';
+  } else { tip.style.display = 'none'; renderer.domElement.style.cursor = ''; }
+}
+// trees toggle (all plant/tree groups in the new homes)
+const greenery = [], PLANT_KINDS = new Set(['neem','mast','honge','bougain','ixora','areca','snake','bamboo','greenwall']);
+for (const root of [copy, copy3]) root.traverse(o => { if (PLANT_KINDS.has(o.userData.plant)) greenery.push(o); });
+const FURN = [furn2, furnUp, furn3, furnUp3];
+btn('bFurn').onclick = () => setVis('bFurn', FURN, !furn2.visible);
+btn('bTrees').onclick = () => setVis('bTrees', greenery, !greenery[0].visible);
+// see-through walls: thin vertical pieces (walls, gables, compound) go ~85% transparent
+const xray = [];
+for (const root of [house, house2, house3, roof, roof2, roof3]) root.traverse(o => {
+  if (!o.isMesh || o.material.transparent) return;
+  for (let p = o; p; p = p.parent) if (p.userData.plant || p.userData.solid || p.userData.furn) return;
+  const g = o.geometry, P = g.parameters || {};
+  if (g.type === 'ExtrudeGeometry' || (g.type === 'BoxGeometry' && Math.min(P.width, P.depth) <= 0.8 && P.height > 0.5)) xray.push(o);
+});
+function setXray(on){
+  for (const o of xray) { const m = o.material; m.transparent = on; m.opacity = on ? 0.14 : 1; m.depthWrite = !on; m.needsUpdate = true; o.castShadow = !on; }
+  btn('bXray').classList.toggle('on', on);
+}
+btn('bXray').onclick = () => setXray(!btn('bXray').classList.contains('on'));
+// hide / show the side panel
+btn('bPanel').onclick = () => {
+  const c = document.querySelector('.panel').classList.toggle('collapsed');
+  document.body.classList.toggle('sb-collapsed', c); fit();
+  btn('bPanel').textContent = c ? '☰' : '◀';
+  btn('bPanel').title = c ? 'Show panel' : 'Hide panel';
+};
+
+function fit(){ camera.aspect = app.clientWidth/app.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(app.clientWidth, app.clientHeight); }
+addEventListener('resize', fit);
+(function loop(){
+  roomLabels.visible = rooms2.visible = rooms3.visible = labels.visible && !upper.visible;
+  if (fly) {
+    const k = Math.min(1, (performance.now() - fly.s) / 800), e = k * k * (3 - 2 * k);
+    camera.position.lerpVectors(fly.p0, fly.p1, e);
+    const t = new THREE.Vector3().lerpVectors(fly.t0, fly.t1, e);
+    if (street) camera.lookAt(t); else controls.target.copy(t);
+    if (k === 1) {
+      fly = null;
+      if (street) { const eu = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'); yaw = eu.y; pitch = eu.x; }
+    }
+  } else if (street) camera.rotation.set(pitch, yaw, 0, 'YXZ');
+  updateHover(); updateRing();
+  if (!street) controls.update();
+  if (camera.position.y < 0.8) camera.position.y = 0.8;              // never below the ground
+  { // fly-through: when the camera gets close to its focus, push the focus ahead so zooming keeps moving forward
+    const d = camera.position.distanceTo(controls.target);
+    if (d < 2.5 && !fly && !street) controls.target.add(controls.target.clone().sub(camera.position).normalize().multiplyScalar(2.5 - d + 0.5));
+  }
+  renderer.render(scene,camera); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
