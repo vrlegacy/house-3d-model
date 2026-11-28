@@ -12,7 +12,7 @@
   .panel{position:fixed;top:0;left:0;bottom:0;width:var(--sb);box-sizing:border-box;overflow-y:auto;background:#fff;
          border-right:1px solid #d7dde4;padding:14px 16px;font-size:13px;line-height:1.5;z-index:4}
   .panel h1{font-size:15px;margin:0 0 6px}
-  .panel h2{font-size:12px;margin:8px 0 2px;color:#5b6573;text-transform:uppercase;letter-spacing:.04em}
+  .panel h2{font-size:12px;margin:12px 0 2px;color:#5b6573;text-transform:uppercase;letter-spacing:.04em}
   .panel table{border-collapse:collapse;width:100%}
   .panel td{padding:1px 0}
   .panel td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
@@ -36,36 +36,15 @@
 <body>
 <div id="app"></div>
 <div id="tip"></div>
-<div id="streetBadge">Street view · drag to look around · scroll to zoom · double-click to walk · ↑↓ step · Esc to exit</div>
+<div id="streetBadge">Street view · hold ↑/W to walk (climbs stairs) · ←→ turn · drag to look · pinch to zoom · double-click to jump · Esc to exit</div>
 <div id="zoomUI"><button id="zIn" title="Zoom in">+</button><button id="zOut" title="Zoom out">−</button></div>
 <div class="panel">
   <div class="head"><h1>House prototype</h1><button id="bPanel" title="Hide panel">◀</button></div>
-  <table>
-    <tr><td>House footprint</td><td>30 × 40 ft</td></tr>
-    <tr><td>Built-up area</td><td>1,200 sq ft</td></tr>
-    <tr><td>Ground floor → wooden floor</td><td>11 ft</td></tr>
-    <tr><td>Wall height (eave)</td><td>~13.5 ft <span class="est">est.</span></td></tr>
-    <tr><td>Ridge height</td><td>~20 ft <span class="est">est.</span></td></tr>
-  </table>
-  <h2>Rooms (ground floor)</h2>
-  <table>
-    <tr><td>Left / right split</td><td>20 + 10 ft (full depth)</td></tr><tr><td>Front / back split</td><td>25 + 15 ft</td></tr>
-    <tr><td>Living room · Bedroom-1</td><td>front 20 · 10 ft</td></tr><tr><td>Kitchen</td><td>back 10 ft side</td></tr><tr><td>Washroom + Temple</td><td>7 + 5 × 8 ft</td></tr><tr><td>Side door (to side garden)</td><td>at ~30 ft</td></tr>
-  </table>
-  <h2>New home (renovation, across side road)</h2>
-  <table>
-    <tr><td>Living room</td><td>double height, glass skylight</td></tr>
-    <tr><td>Bedroom-2</td><td>on top of Bedroom-1</td></tr>
-    <tr><td>Stairs</td><td>straight, along front wall</td></tr><tr><td>Walking balcony</td><td>L-shape → Bedroom-2</td></tr><tr><td>Option A · sit-out</td><td>30 × 8 ft</td></tr><tr><td>Option B · L-shaped sit-out</td><td>30×8 + 10×10 ft</td></tr><tr><td>Option B · roof</td><td>solid slab, no skylight</td></tr><tr><td>Option B · front window</td><td>one band: living | Bedroom-2</td></tr><tr><td>Living room</td><td>L-sofa + TV wall</td></tr><tr><td>Bedroom-1 &amp; 2</td><td>queen bed · wardrobe + loft</td></tr><tr><td>Forecourt + gate</td><td>30 × 10 ft</td></tr><tr><td>Compound wall (3 sides)</td><td>7.5 ft</td></tr><tr><td>Trees inside wall</td><td>~15 ft · hover for names</td></tr>
-    <tr><td>Front block height</td><td>~23 ft + parapet <span class="est">est.</span></td></tr>
-  </table>
-  <h2>Plot</h2>
-  <table>
-    <tr><td>Front · back garden</td><td>30×10 · 30×7 ft</td></tr>
-    <tr><td>Side garden (left)</td><td>2 × 40 ft</td></tr>
-    <tr><td>Side road</td><td>10 ft wide</td></tr>
-    <tr><td>Whole plot</td><td>32 × 57 ft</td></tr>
-  </table>
+  <h2>Show houses</h2>
+  <div class="btns" id="houseFilter">
+    <button data-show="all" class="on">All</button><button data-show="C">1 · Current</button><button data-show="A">2 · Option A</button><button data-show="B">3 · Option B</button>
+  </div>
+  <h2>View</h2>
   <div class="btns">
     <button id="bRoof" class="on">Roof</button>
     <button id="bUpper" class="on">Upper floors</button>
@@ -97,8 +76,35 @@
   </div>
   <div class="btns"><button id="bSpin">Auto-rotate 360°</button></div>
   <div class="note">Drag to rotate (full 360°) · scroll zooms toward the cursor · right-drag or arrow keys to pan.<br>
-  <b>Double-click</b> a floor or the ground to walk there (like Apple Maps Look Around); double-click a wall or object to stand in front of it. In street view, drag to look around and scroll to zoom; Esc returns to the overview.<br>
+  <b>Double-click</b> a floor or the ground to walk there (like Apple Maps Look Around); double-click a wall or object to stand in front of it. In street view, <b>hold ↑ / W to walk</b> (you climb the stairs, cross the balcony and enter Bedroom-2), ←→ to turn, drag to look, pinch to zoom; Esc returns to the overview.<br>
   “Inside” hides roofs and upper floors and turns on see-through walls.</div>
+  <h2>Details</h2>
+  <table>
+    <tr><td>House footprint</td><td>30 × 40 ft</td></tr>
+    <tr><td>Built-up area</td><td>1,200 sq ft</td></tr>
+    <tr><td>Ground floor → wooden floor</td><td>11 ft</td></tr>
+    <tr><td>Wall height (eave)</td><td>~13.5 ft <span class="est">est.</span></td></tr>
+    <tr><td>Ridge height</td><td>~20 ft <span class="est">est.</span></td></tr>
+  </table>
+  <h2>Rooms (ground floor)</h2>
+  <table>
+    <tr><td>Left / right split</td><td>20 + 10 ft (full depth)</td></tr><tr><td>Front / back split</td><td>25 + 15 ft</td></tr>
+    <tr><td>Living room · Bedroom-1</td><td>front 20 · 10 ft</td></tr><tr><td>Kitchen</td><td>back 10 ft side</td></tr><tr><td>Washroom + Temple</td><td>7 + 5 × 8 ft</td></tr><tr><td>Side door (to side garden)</td><td>at ~30 ft</td></tr>
+  </table>
+  <h2>New home (renovation, across side road)</h2>
+  <table>
+    <tr><td>Living room</td><td>double height, glass skylight</td></tr>
+    <tr><td>Bedroom-2</td><td>on top of Bedroom-1</td></tr>
+    <tr><td>Stairs</td><td>straight, along front wall</td></tr><tr><td>Walking balcony</td><td>L-shape → Bedroom-2</td></tr><tr><td>Option A · sit-out</td><td>30 × 8 ft</td></tr><tr><td>Option B · L-shaped sit-out</td><td>30×8 + 10×10 ft</td></tr><tr><td>Option B · roof</td><td>solid slab, no skylight</td></tr><tr><td>Option B · front window</td><td>one band: living | Bedroom-2</td></tr><tr><td>Living room</td><td>L-sofa + TV wall</td></tr><tr><td>Bedroom-1 &amp; 2</td><td>queen bed · wardrobe + loft</td></tr><tr><td>Forecourt + gate</td><td>30 × 10 ft</td></tr><tr><td>Compound wall (3 sides)</td><td>7.5 ft</td></tr><tr><td>Trees inside wall</td><td>~15 ft · hover for names</td></tr>
+    <tr><td>Front block height</td><td>~23 ft + parapet <span class="est">est.</span></td></tr>
+  </table>
+  <h2>Plot</h2>
+  <table>
+    <tr><td>Front · back garden</td><td>30×10 · 30×7 ft</td></tr>
+    <tr><td>Side garden (left)</td><td>2 × 40 ft</td></tr>
+    <tr><td>Side road</td><td>10 ft wide</td></tr>
+    <tr><td>Whole plot</td><td>32 × 57 ft</td></tr>
+  </table>
 </div>
 
 <script type="importmap">
@@ -882,10 +888,27 @@ function goTo(key){
   flyTo(...R, 'street');
 }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => goTo(b.dataset.go));
+// house filter: show all, or only house 1 (current), 2 (Option A) or 3 (Option B)
+const houseOf = x => x >= -11 ? 'C' : x > -60 ? 'A' : 'B';          // plots: current ≥ 0, A −42…−10, B −94…−62
+const HOUSE_ROOTS = {C: [property], A: [copy], B: [copy3]};
+const tagged = [];                                                   // labels, dimension lines and room lights, by house
+for (const o of labels.children) {
+  let x = o.position.x;
+  if (o.isLine) { o.geometry.computeBoundingSphere(); x = o.geometry.boundingSphere.center.x; }
+  tagged.push([o, houseOf(x)]);
+}
+for (const l of nightLights) tagged.push([l, houseOf(l.position.x)]);
+function showHouses(which){
+  for (const k of ['C', 'A', 'B']) for (const r of HOUSE_ROOTS[k]) r.visible = which === 'all' || which === k;
+  for (const [o, k] of tagged) o.visible = which === 'all' || which === k;
+  document.querySelectorAll('[data-show]').forEach(b => b.classList.toggle('on', b.dataset.show === which));
+  if (which !== 'all') goTo(which); else flyTo(views.vIso.pos, center, 'orbit');
+}
+document.querySelectorAll('[data-show]').forEach(b => b.onclick = () => showHouses(b.dataset.show));
 // double-click = step there, like Apple Maps Look Around:
 // floor/ground → walk to that spot at eye height, keep your heading; wall/object → stand a few feet in front of it, facing it
 const EYE = 5.3, down = new THREE.Raycaster();
-const pickables = () => scene.children.filter(o => o !== labels && o !== ring);
+const pickables = () => scene.children.filter(o => o !== labels && o !== ring && o.visible);   // hidden houses can't be walked on
 function pick(e){
   const r = renderer.domElement.getBoundingClientRect();
   ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
@@ -993,11 +1016,7 @@ for (const [id, f] of [['zIn', -1], ['zOut', 1]]) {
   addEventListener('keydown', e => {
     if (!street) return;
     const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-    if (e.key === 'ArrowUp' || e.key === 'w') camera.position.addScaledVector(fwd, 3);
-    else if (e.key === 'ArrowDown' || e.key === 's') camera.position.addScaledVector(fwd, -3);
-    else if (e.key === 'ArrowLeft' || e.key === 'a') yaw += 0.15;
-    else if (e.key === 'ArrowRight' || e.key === 'd') yaw -= 0.15;
-    else if (e.key === 'Escape') {                                          // rise back into the overview
+    if (e.key === 'Escape') {                                          // rise back into the overview
       const tgt = camera.position.clone().addScaledVector(fwd, 12); tgt.y = 6;
       const pos = camera.position.clone().addScaledVector(fwd, -30); pos.y = 35;
       flyTo(pos.toArray(), tgt.toArray(), 'orbit');
@@ -1009,6 +1028,40 @@ let pendingT = null;
 btn('tod').addEventListener('input', e => { pendingT = +e.target.value; });
 document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { btn('tod').value = b.dataset.t; pendingT = +b.dataset.t; });
 function applyPendingTime(){ if (pendingT !== null) { setTime(pendingT); pendingT = null; } }
+// ---- walking in street view: hold ↑/W to walk, ↓/S back, ←→/A D turn. Follows floors, so you can climb the stairs ----
+const held = new Set(), WALK_SPEED = 6, TURN_SPEED = 1.6, STEP_UP = 1.2, sideRay = new THREE.Raycaster();
+sideRay.camera = camera; down.camera = camera;          // sprites (labels) need a camera to be raycast
+const KEYMAP = {ArrowUp: 'f', w: 'f', W: 'f', ArrowDown: 'b', s: 'b', S: 'b', ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r'};
+addEventListener('keydown', e => { if (street && KEYMAP[e.key]) { held.add(KEYMAP[e.key]); e.preventDefault(); } });
+addEventListener('keyup', e => { if (KEYMAP[e.key]) held.delete(KEYMAP[e.key]); });
+addEventListener('blur', () => held.clear());
+function solidHit(origin, dir, far){
+  sideRay.set(origin, dir); sideRay.far = far;
+  return sideRay.intersectObjects(pickables(), true).find(h => h.object.isMesh && h.object.visible);
+}
+function walk(dist){                                    // move along the ground in small steps so each stair is climbed
+  const dir = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).multiplyScalar(Math.sign(dist));
+  let left = Math.abs(dist);
+  while (left > 1e-4) {
+    const step = Math.min(0.35, left); left -= step;
+    const feet = camera.position.y - EYE;
+    if (solidHit(new THREE.Vector3(camera.position.x, feet + 2.6, camera.position.z), dir, step + 0.9)) return;   // wall / railing at waist height
+    const nx = camera.position.x + dir.x * step, nz = camera.position.z + dir.z * step;
+    const floor = floorBelow(new THREE.Vector3(nx, feet + STEP_UP, nz));
+    if (floor > feet + STEP_UP) return;                 // too high to step onto
+    camera.position.set(nx, floor + EYE, nz);
+  }
+}
+window.HOUSE = {camera, setYaw: v => { yaw = v; pitch = 0; }, get yaw(){ return yaw; }, get street(){ return street; }, get fly(){ return !!fly; }, held, walk: d => walk(d)};   // handy for debugging in the console
+let lastT = performance.now();
+function stepWalk(){
+  const now = performance.now(), dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (!street || fly || !held.size) return;
+  if (held.has('l')) yaw += TURN_SPEED * dt;
+  if (held.has('r')) yaw -= TURN_SPEED * dt;
+  if (held.has('f')) walk(WALK_SPEED * dt);
+  if (held.has('b')) walk(-WALK_SPEED * 0.6 * dt);
+}
 btn('bSpin').onclick = () => { controls.autoRotate = !controls.autoRotate; controls.autoRotateSpeed = 1.5; btn('bSpin').classList.toggle('on', controls.autoRotate); };
 
 // ground-floor-only filter: cut everything above ~10 ft so ground-floor rooms are visible
@@ -1031,7 +1084,7 @@ function updateHover(){
   mouse.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(mouse, camera);
   let found = null;
-  for (const hit of ray.intersectObjects([copy, copy3], true)) {
+  for (const hit of ray.intersectObjects([copy, copy3].filter(o => o.visible), true)) {
     if (!hit.object.visible) continue;
     let o = hit.object; while (o && !o.userData.plant) o = o.parent;
     if (o && o.visible) { found = PLANTS[o.userData.plant]; break; }
@@ -1084,7 +1137,7 @@ addEventListener('resize', fit);
       if (street) { const eu = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'); yaw = eu.y; pitch = eu.x; }
     }
   } else if (street) camera.rotation.set(pitch, yaw, 0, 'YXZ');
-  applyPendingTime(); updateHover(); updateRing();
+  applyPendingTime(); stepWalk(); updateHover(); updateRing();
   if (!street) controls.update();
   if (camera.position.y < 0.8) camera.position.y = 0.8;              // never below the ground
   { // fly-through: when the camera gets close to its focus, push the focus ahead so zooming keeps moving forward
