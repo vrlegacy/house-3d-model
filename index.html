@@ -43,7 +43,7 @@
   <div class="head"><h1>House prototype</h1><button id="bPanel" title="Hide panel">◀</button></div>
   <h2>Show houses</h2>
   <div class="btns" id="houseFilter">
-    <button data-show="all" class="on">All</button><button data-show="C">1 · Current</button><button data-show="A">2 · Option A</button><button data-show="B">3 · Option B</button>
+    <button data-show="all" class="on">All</button><button data-show="C">1 · Current</button><button data-show="A">2 · Option A</button><button data-show="B">3 · Option B</button><button data-show="V">4 · Option C · Vastu</button>
   </div>
   <h2>View</h2>
   <div class="btns">
@@ -68,12 +68,13 @@
   <div class="btns"><button data-t="7">Sunrise</button><button data-t="12">Noon</button><button data-t="17.6">Sunset</button><button data-t="21">Night</button></div>
   <h2>Go to</h2>
   <div class="btns">
-    <button data-go="C">Current home</button><button data-go="A">Option A</button><button data-go="B">Option B</button>
+    <button data-go="C">Current home</button><button data-go="A">Option A</button><button data-go="B">Option B</button><button data-go="V">Option C · Vastu</button>
   </div>
   <div class="btns">
     <button data-go="A-living">A · Living</button><button data-go="A-bed1">A · Bedroom-1</button><button data-go="A-bed2">A · Bedroom-2</button>
     <button data-go="B-living">B · Living</button><button data-go="B-bed1">B · Bedroom-1</button><button data-go="B-bed2">B · Bedroom-2</button>
     <button data-go="C-living">Current · Living</button>
+    <button data-go="V-living">Vastu · Living</button><button data-go="V-court">Vastu · Courtyard</button><button data-go="V-kitchen">Vastu · Kitchen</button><button data-go="V-master">Vastu · Master bed</button>
   </div>
   <div class="btns"><button id="bHero">🚶 Walk as a person</button></div>
   <div class="btns"><button id="bSpin">Auto-rotate 360°</button></div>
@@ -99,6 +100,15 @@
     <tr><td>Bedroom-2</td><td>on top of Bedroom-1</td></tr>
     <tr><td>Stairs</td><td>straight, along front wall</td></tr><tr><td>Walking balcony</td><td>L-shape → Bedroom-2</td></tr><tr><td>Option A · sit-out</td><td>30 × 8 ft</td></tr><tr><td>Option B · L-shaped sit-out</td><td>30×8 + 10×10 ft</td></tr><tr><td>Option B · roof</td><td>solid slab, no skylight</td></tr><tr><td>Option B · front window</td><td>one band: living | Bedroom-2</td></tr><tr><td>Living room</td><td>L-sofa + TV wall</td></tr><tr><td>Bedroom-1 &amp; 2</td><td>queen bed · wardrobe + loft</td></tr><tr><td>Forecourt + gate</td><td>30 × 10 ft</td></tr><tr><td>Compound wall (3 sides)</td><td>7.5 ft</td></tr><tr><td>Trees inside wall</td><td>~15 ft · hover for names</td></tr>
     <tr><td>Front block height</td><td>~23 ft + parapet <span class="est">est.</span></td></tr>
+  </table>
+  <h2>Option C · Vastu home</h2>
+  <table>
+    <tr><td>Main gate + door</td><td>east, NE half</td></tr><tr><td>Pooja</td><td>NE · 5×5 ft</td></tr>
+    <tr><td>Living · dining</td><td>N · E</td></tr><tr><td>Kitchen</td><td>SE · cook faces east</td></tr>
+    <tr><td>Courtyard (nadumuttam)</td><td>centre · open sky</td></tr><tr><td>Stairs · store</td><td>S · climb E→W</td></tr>
+    <tr><td>Master bedroom</td><td>SW · head south</td></tr><tr><td>Guest bedroom</td><td>NW</td></tr>
+    <tr><td>Baths</td><td>W · NW</td></tr><tr><td>1st floor</td><td>S + W only (study, Bedroom-3)</td></tr>
+    <tr><td>Water</td><td>sump NE · tank SW</td></tr><tr><td>Heights</td><td>low NE → high SW</td></tr>
   </table>
   <h2>Plot</h2>
   <table>
@@ -150,14 +160,14 @@ controls.minDistance = 0.3; controls.maxDistance = 450;
 controls.enableZoom = false;                         // zoom is handled by our own trackpad-friendly wheel handler
 controls.dampingFactor = 0.08; controls.rotateSpeed = 0.9; controls.zoomSpeed = 0.6;   // finer scroll steps
 controls.listenToKeyEvents(window); controls.keyPanSpeed = 25;
-const center = new THREE.Vector3(-31, 6, PLOT_D/2);  // middle of the three plots
+const center = new THREE.Vector3(-52, 6, PLOT_D/2);  // middle of the four plots
 
 const hemi = new THREE.HemisphereLight(0xdfefff, 0x6b5e4a, 0.5); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff2dd, 3);
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
-Object.assign(sun.shadow.camera, {left:-140, right:140, top:140, bottom:-140, near:1, far:500});
+Object.assign(sun.shadow.camera, {left:-160, right:160, top:160, bottom:-160, near:1, far:520});
 scene.add(sun, sun.target);
 scene.fog = new THREE.Fog(0xcfdbe6, 400, 1800);
 
@@ -317,7 +327,7 @@ box(W+2*OH,0.5,0.6,0x9c3f22,-OH,RIDGE+0.1,zMain+span-0.3,roof);  // ridge cap
 // ---------- neighbours (context only) ----------
 const neigh = new THREE.Group(); scene.add(neigh);
 const ghost = new THREE.MeshStandardMaterial({color:0xaab3bd, transparent:true, opacity:0.35});
-box(24,EAVE,D,ghost,-SIDE_ROAD-2*PLOT_W-20-24.5,0,z0,neigh);
+box(24,EAVE,D,ghost,-2*SIDE_ROAD-3*PLOT_W-20-28,0,z0,neigh);   // north of Option C
 box(20,EAVE+4,D,ghost,PLOT_W+0.3,0,z0,neigh);
 
 // ---------- labels ----------
@@ -756,6 +766,263 @@ for (const o of house3.children.filter(o => o.userData.front)) house3.remove(o);
 label('New home · Option B (L sit-out)', V(NEW3_X + PLOT_W/2, FIRST + 18, PLOT_D/2), '#b45309', labels, 2.2);
 label(`${GAP_AB} ft gap`, V(NEW_X - GAP_AB/2, 2, PLOT_D/2), '#5b6573', labels, 1.4);
 
+// =====================================================================================================
+// ---------- OPTION C: a new home planned by South Indian Vastu (Mayamata / Manushyalaya Chandrika) ----------
+// Same 32 × 57 ft plot and roads as Option A: main road on the EAST, 10 ft side road on the SOUTH.
+// Plot coords inside `vas`: x = 0 (north edge) → 32 (south edge, side road); z = 0 (east road) → 57 (west); y = up.
+// Vastu-purusha mandala zoning: NE pooja · N + E living & dining · SE kitchen (Agni) · S stairs & store ·
+// SW master bedroom (Nairutya, heaviest) · W baths · NW guest bedroom + bath, septic (Vayavya) ·
+// centre = Brahmasthana kept open to the sky as a nadumuttam courtyard.
+// Massing climbs from the NE (one low storey, roof sloping north, verandah sloping east) to the SW (two storeys + water tank).
+// Open space: east 17 ft (forecourt + thinnai verandah) > west 6 ft; north 4 ft > south 1 ft.
+// Light + air: courtyard stack effect, louvred clerestory, cross-ventilation in every room, deep chajjas on S/W windows.
+const CX = NEW3_X - SIDE_ROAD - PLOT_W;                                      // plot origin (north-east corner) in world x
+box(SIDE_ROAD, 0.12, 110, 0x8d8f93, CX + PLOT_W, -0.15, -2);                 // its side road, on the south (as for Option A)
+const vas = new THREE.Group(); vas.position.x = CX; scene.add(vas);
+const houseV = new THREE.Group(), upperV = new THREE.Group(), roofV = new THREE.Group(), roomsV = new THREE.Group();
+const furnV = new THREE.Group(), furnUpV = new THREE.Group();
+vas.add(houseV, upperV, roofV, roomsV, furnV); upperV.add(furnUpV);
+TEXMAP.set(0xc47a4a, 'plaster'); TEXMAP.set(0xa4553f, 'granite'); TEXMAP.set(0x8b6340, 'wood');
+const VX1 = 4, VX2 = 31, VZ1 = 17, VZ2 = 51;            // house outline: 27 ft (N–S) × 34 ft (E–W)
+const PLV = 1.5, GFT = 12, FFT = 22;                     // plinth, first-floor level, first-floor ceiling
+const lime = 0xf2f0ea, ochre = 0xc47a4a, teak = 0x8b6340, darkTeak = 0x6e4b33, oxide = 0xa4553f, brass = 0xc9a23f;
+const GFW = [[PLV, PLV + 2.5, ochre], [PLV + 2.5, GFT, lime]];   // outside: terracotta-ochre dado + lime white
+const GFI = [[PLV, GFT, lime]];
+const FFW = [[GFT, FFT, lime]];
+const Wv = (axis, fixed, from, to, bands, gaps = [], parent = houseV) => wall(axis, fixed, from, to, bands, gaps, parent);
+const dv = (a, w = 3, y0 = PLV, h = 7) => ({a, b: a + w, lo: y0, hi: y0 + h});                // door opening
+const wv = (a, w, sill, h, y0 = PLV) => ({a, b: a + w, lo: y0 + sill, hi: y0 + sill + h});     // window opening
+// glass + teak frame in a window, and a concrete sunshade (chajja) on its outside face (side = -1 or +1)
+function glaze(axis, fixed, o, side, chajja = 0, parent = houseV){
+  const w = o.b - o.a, h = o.hi - o.lo, mid = fixed + T / 2 - 0.05;
+  if (axis === 'x') { box(w, h, 0.1, glass, o.a, o.lo, mid, parent); box(w, 0.15, T + 0.1, teak, o.a, o.lo - 0.15, fixed - 0.05, parent); box(0.12, h, 0.2, teak, o.a + w / 2 - 0.06, o.lo, mid - 0.05, parent); }
+  else { box(0.1, h, w, glass, mid, o.lo, o.a, parent); box(T + 0.1, 0.15, w, teak, fixed - 0.05, o.lo - 0.15, o.a, parent); box(0.2, h, 0.12, teak, mid - 0.05, o.lo, o.a + w / 2 - 0.06, parent); }
+  if (!chajja) return;
+  const out = side < 0 ? -chajja : T;
+  if (axis === 'x') box(w + 1, 0.3, chajja, lime, o.a - 0.5, o.hi + 0.35, fixed + out, parent);
+  else box(chajja, 0.3, w + 1, lime, fixed + out, o.hi + 0.35, o.a - 0.5, parent);
+}
+Object.assign(PLANTS, {
+  vgate:   {name:'Main gate · east, NE half', sci:'10 ft in Jayanta · Mahendra · Surya padas', note:'never in the SE (Agni) part of the east side; lines up with the main door'},
+  vdoor:   {name:'Main door · east (sunrise)', sci:'teak double door in Jayanta–Mahendra pada, off the centre line', note:'biggest door of the house, opens inward; brass threshold'},
+  thinnai: {name:'Thinnai (raised verandah seat)', sci:'Tamil / Kerala entrance platform', note:'east verandah, lower than the house, roof sloping east'},
+  pooja:   {name:'Pooja room · north-east (Ishanya)', sci:'5 × 5 ft, deity on the east wall', note:'you face east to pray; no toilet next to it, nothing above it but sky-lit roof'},
+  oonjal:  {name:'Oonjal (wooden swing)', sci:'hangs from the living-room ceiling', note:'swings east–west, facing the courtyard'},
+  vsofa:   {name:'Sofa (seats face east / north)', sci:'against the west wall of the living room', note:'heavier furniture on the S / W walls'},
+  vdining: {name:'Dining · east', sci:'6-seater teak table', note:'next to the kitchen; most diners face east or north'},
+  vkitchen:{name:'Kitchen · south-east (Agni)', sci:'stove on the east counter, cook faces east', note:'sink in the kitchen’s NE corner, fridge in its SW — fire and water kept apart'},
+  court:   {name:'Nadumuttam · open courtyard', sci:'Brahmasthana (centre) left open to the sky', note:'brings light to every room and pulls hot air out (stack effect)'},
+  uruli:   {name:'Brass uruli with water + flowers', sci:'centre of the courtyard', note:'light, no weight on the Brahmasthana'},
+  vstair:  {name:'Staircase · south', sci:'straight flight climbing east → west', note:'no toilet / pooja under it; store beside it'},
+  vmaster: {name:'Master bedroom · south-west (Nairutya)', sci:'queen bed, head to the south', note:'heaviest, most stable corner for the head of the house'},
+  vguest:  {name:'Guest / kids bedroom · north-west (Vayavya)', sci:'bed head to the south (west wall is the bath)', note:'NW suits guests and children'},
+  vstudy:  {name:'Study · first floor, south-east', sci:'desk faces east', note:'morning light; the SE stays lower than the SW'},
+  vbed3:   {name:'Bedroom-3 · first floor, south-west', sci:'bed head to the south', note:'the SW is the tallest part of the house'},
+  tank:    {name:'Overhead water tank · south-west roof', sci:'~2,000 L', note:'the highest, heaviest point sits in the SW'},
+  sump:    {name:'Sump + borewell · north-east', sci:'underground water', note:'water below ground belongs in the NE'},
+  septic:  {name:'Septic tank · north-west', sci:'away from the NE and the house corner', note:''},
+  tulsi:   {name:'Tulsi madam', sci:'Ocimum tenuiflorum on a lime-plastered stand', note:'north-east of the forecourt, seen from the pooja window'},
+  clere:   {name:'Louvred clerestory', sci:'high band over the living roof', note:'south light without glare; hot air escapes here'},
+  vterrace:{name:'Terrace · north-west', sci:'over the guest bedroom', note:'utility, washing and drying (air zone)'},
+});
+const itemV = (kind, parent = furnV) => item(kind, parent);
+{
+  const B = (w, h, d, c, x, y, z, p = houseV) => box(w, h, d, c, x, y, z, p);
+  // ---- site: lawn, forecourt pavers, compound walls (higher on S / W), gate in the NE half of the east side ----
+  B(PLOT_W, 0.2, PLOT_D, 0x7fae5b, 0, 0, 0);                                            // garden ground
+  B(PLOT_W - 7, 0.06, 9.4, 0x63666b, 7, 0.2, 0);                                        // forecourt pavers / drive
+  B(3, 0.06, VZ2 - 10, 0x63666b, 0.6, 0.2, 10);                                         // north side path
+  B(0.6, 7.5, PLOT_D, lime, PLOT_W - 0.6, 0.2, 0);                                      // south wall (side road): tall, solid
+  B(PLOT_W, 7.5, 0.6, lime, 0, 0.2, PLOT_D - 0.6);                                      // west wall: tall
+  B(0.6, 5, PLOT_D, lime, 0, 0.2, 0);                                                   // north wall: lower
+  const GA = 8, GB = 18;                                                                // gate (plot padas of 3.56 ft from NE)
+  B(GA, 4, 0.6, lime, 0, 0.2, -0.6);  B(PLOT_W - GB, 4, 0.6, lime, GB, 0.2, -0.6);     // east wall: lowest, 4 ft
+  for (const [w, x, y, d, z] of [[0.8, PLOT_W - 0.7, 7.7, PLOT_D, 0], [PLOT_W, 0, 7.7, 0.8, PLOT_D - 0.7], [0.8, -0.1, 5.2, PLOT_D, 0], [GA, 0, 4.2, 0.8, -0.7], [PLOT_W - GB, GB, 4.2, 0.8, -0.7]])
+    B(w, 0.25, d, charcoal, x, y, z);                                                   // copings
+  for (const x of [GA - 0.6, GB]) B(1.2, 5.5, 1.2, ochre, x - 0.3, 0.2, -0.9);         // gate pillars
+  const gate = new THREE.Group(); gate.userData.plant = 'vgate'; houseV.add(gate);
+  for (let x = GA + 0.5; x < GB - 0.3; x += 0.5) B(0.12, 4.2, 0.12, charcoal, x, 0.4, -0.4, gate);
+  for (const y of [0.5, 4.5]) B(GB - GA - 0.6, 0.2, 0.2, charcoal, GA + 0.3, y, -0.45, gate);
+  // NE: sump lid + tulsi madam;  NW: septic lid
+  { const g = new THREE.Group(); g.userData.plant = 'sump'; houseV.add(g); B(3.2, 0.25, 3.2, concrete, 1.2, 0.2, 1.2, g); B(1.2, 0.1, 1.2, charcoal, 2.2, 0.45, 2.2, g); }
+  { const g = new THREE.Group(); g.userData.plant = 'septic'; houseV.add(g); B(2.6, 0.25, 4, concrete, 0.8, 0.2, 52, g); }
+  { const g = new THREE.Group(); g.userData.plant = 'tulsi'; houseV.add(g);
+    B(2.2, 2.6, 2.2, lime, 2.4, 0.2, 6.8, g); B(2.6, 0.3, 2.6, ochre, 2.2, 2.8, 6.6, g);
+    const t = new THREE.Mesh(new THREE.SphereGeometry(0.9, 12, 10), mat(0x3f7a35)); t.position.set(3.5, 3.8, 7.9); t.scale.y = 1.3; g.add(t); }
+  parkCar(24.6, 4.6, houseV);                                                           // car in the SE of the forecourt
+  PLANTS.car.note = 'parked in the SE of the forecourt (vehicles: SE or NW)';
+  // trees: tall ones only in the S / W; low flowering shrubs in the N / E
+  tree('neem', 11, 54.9, houseV);
+  palm(CX + 28.5, 54, 30, 0.08);
+  for (const z of [12, 20, 28]) plant('ixora', 1.6, z, houseV);
+  plant('snake', 6.6, 9, houseV);
+  plant('areca', 1.6, 44, houseV);
+
+  // ---- plinth, floors, east verandah (thinnai) ----
+  B(VX2 - VX1, PLV, VZ2 - VZ1, 0xb7b2a8, VX1, 0, VZ1);                                   // stone plinth, 1.5 ft
+  B(VX2 - VX1 - 2 * T, 0.05, VZ2 - VZ1 - 2 * T, oxide, VX1 + T, PLV, VZ1 + T);          // red-oxide floor
+  B(VX2 - VX1 + 1, 1.0, VZ1 - 10, 0xb7b2a8, VX1 - 0.5, 0, 10);                          // verandah: one step lower than the house
+  B(VX2 - VX1 + 1, 0.06, VZ1 - 10, 0xd8d2c4, VX1 - 0.5, 1.0, 10);
+  B(5, 0.55, 1, 0xd8d2c4, 9.75, 0.2, 9);                                                // step from the forecourt
+  { const g = new THREE.Group(); g.userData.plant = 'thinnai'; houseV.add(g);
+    for (const x of [4.6, 15]) { B(4.6, 1.4, 2, lime, x, 1.06, VZ1 - 2, g); B(4.8, 0.2, 2.2, teak, x - 0.1, 2.46, VZ1 - 2.2, g); } }
+  for (const x of [4, 9.4, 15.6, 22.6, 30.4]) B(0.7, 8.6, 0.7, darkTeak, x - 0.35, 1.06, 10.2);   // turned-teak pillars (none in front of the door)
+
+  // ---- ground-floor walls ----
+  const pW = wv(5.5, 2, 3.5, 2.5), mainD = dv(10.5, 3.5, PLV, 8), dW = wv(15.5, 4.5, 2.75, 4.5), kW = wv(23.5, 5, 3.5, 3.5);
+  Wv('x', VZ1, VX1, VX2, GFW, [pW, mainD, dW, kW]);                                                     // EAST
+  glaze('x', VZ1, pW, -1); glaze('x', VZ1, dW, -1); glaze('x', VZ1, kW, -1);
+  const pN = wv(18.5, 2, 3.5, 2.5), lN = wv(23.5, 5, 2.5, 5.5), nD = dv(31, 3.5, PLV, 7.5), gN = wv(39.5, 4.5, 2.75, 4.5), bN = wv(47.5, 2, 6, 1.8);
+  Wv('z', VX1, VZ1 + T, VZ2 - T, GFW, [pN, lN, nD, gN, bN]);                                            // NORTH
+  for (const o of [pN, lN, gN, bN]) glaze('z', VX1, o, -1, o === lN || o === gN ? 1.5 : 0);
+  const kS = wv(21, 4, 4.5, 2.5), sS = {a: 31, b: 36, lo: 7.5, hi: 11.2}, mS = wv(44, 4, 6.3, 2);
+  Wv('z', VX2 - T, VZ1 + T, VZ2 - T, GFW, [kS, sS, mS]);                                                // SOUTH: small, high, shaded
+  for (const o of [kS, sS, mS]) glaze('z', VX2 - T, o, 1, 2.5);
+  const b2W = wv(6, 2.5, 6, 1.8), gW = wv(11, 2.25, 2.75, 4), mbW = wv(16, 3, 6, 1.8), mW = wv(22.5, 3.5, 2.75, 4.5);
+  Wv('x', VZ2 - T, VX1, VX2, GFW, [b2W, gW, mbW, mW]);                                                  // WEST: small, shaded
+  for (const o of [b2W, gW, mbW, mW]) glaze('x', VZ2 - T, o, 1, 2.5);
+  for (let x = 22.9; x < 26; x += 0.75) B(0.15, 4.5, 1.6, darkTeak, x, PLV + 2.75, VZ2);                // vertical fins on the master's west window
+  // inside
+  Wv('x', 22 - T / 2, VX1 + T, 9, GFI, [dv(5.25, 3.25)]);   Wv('z', 9 - T / 2, VZ1 + T, 22 + T / 2, GFI);  // pooja (opens west: you face east)
+  Wv('z', 21 - T / 2, VZ1 + T, 28 + T / 2, GFI, [dv(24.25, 3.25)]);                                     // dining | kitchen
+  Wv('x', 28 - T / 2, 21 + T / 2, VX2 - T, GFI);                                                       // kitchen | stair hall
+  Wv('x', 34 - T / 2, 21 + T / 2, 26.75, GFI, [dv(22, 2.75)]);  Wv('z', 26.75, 34 + T / 2, 40 - T / 2, GFI); // store
+  Wv('x', 40 - T / 2, 21 + T / 2, VX2 - T, GFI);                                                       // stair / store | master
+  Wv('z', 21 - T / 2, 34, VZ2 - T, GFI, [dv(40.75), dv(46.5, 2.5)]);                                    // passage | master, master | bath
+  Wv('x', 44 - T / 2, 14 + T / 2, 21 - T / 2, GFI);                                                    // passage | master bath
+  Wv('x', 38 - T / 2, VX1 + T, 14 - T / 2, GFI);                                                       // living | guest bedroom (blocks the door line)
+  Wv('z', 14 - T / 2, 38 + T / 2, VZ2 - T, GFI, [dv(39)]);                                             // guest bedroom door
+  Wv('x', 46 - T / 2, VX1 + T, 10, GFI, [dv(6.75, 2.5)]);  Wv('z', 10 - T / 2, 46 + T / 2, VZ2 - T, GFI); // NW bath
+  // courtyard: teak corner pillars, beams carrying the first floor, kerbed open-to-sky bed, brass uruli
+  for (const [x, z] of [[14, 28], [21, 28], [14, 38], [21, 38]]) B(0.8, GFT - PLV - 1, 0.8, darkTeak, x - 0.4, PLV, z - 0.4);
+  for (const [w, d, x, z] of [[7, 0.75, 14, 28 - T / 2], [7, 0.75, 14, 38 - T / 2], [0.75, 10, 14 - T / 2, 28], [0.75, 10, 21 - T / 2, 28], [0.75, 11, 14 - T / 2, VZ1]])
+    B(w, 1, d, lime, x, GFT - 1.5, z);
+  { const g = new THREE.Group(); g.userData.plant = 'court'; houseV.add(g);
+    B(5.4, 0.45, 8.4, 0xd8d2c4, 14.8, PLV, 28.8, g);  B(4.4, 0.1, 7.4, 0x7d7a73, 15.3, PLV + 0.4, 29.3, g);   // granite kerb + pebble bed
+    const pg = new THREE.Group(); pg.position.y = PLV + 0.3; g.add(pg);
+    for (const [x, z] of [[15.9, 30.3], [19.1, 30.3], [15.9, 35.7], [19.1, 35.7]]) plant('snake', x, z, pg); }
+  { const g = new THREE.Group(); g.userData.plant = 'uruli'; houseV.add(g);
+    const u = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 0.9, 0.7, 24), new THREE.MeshStandardMaterial({color: brass, metalness: 0.8, roughness: 0.3})); u.position.set(17.5, PLV + 0.85, 33); g.add(u);
+    const w = new THREE.Mesh(new THREE.CircleGeometry(1.3, 24), new THREE.MeshStandardMaterial({color: 0x3d7ea6, roughness: 0.1})); w.rotation.x = -Math.PI / 2; w.position.set(17.5, PLV + 1.15, 33); g.add(w); }
+  // main door: carved teak frame, two leaves swung in, brass threshold
+  { const g = new THREE.Group(); g.userData.plant = 'vdoor'; houseV.add(g);
+    B(4.7, 0.7, 1.1, darkTeak, 9.9, PLV + 8, VZ1 - 0.2, g);  for (const x of [9.9, 14]) B(0.6, 8, 1.1, darkTeak, x, PLV, VZ1 - 0.2, g);
+    B(3.5, 0.25, 0.9, brass, 10.5, PLV, VZ1 - 0.1, g);
+    for (const x of [10.5, 13.85]) B(0.15, 8, 1.75, teak, x, PLV, VZ1 + T, g);
+    for (let k = 0; k < 9; k++) B(0.25, 0.25, 0.1, brass, 10.2 + k * 0.45, PLV + 8.3, VZ1 - 0.3, g); }       // brass bells on the lintel
+  // straight staircase along the south wall: 16 risers, climbs east → west, lands on the first floor at z 39.6
+  const RISE = (GFT - PLV) / 16, TREAD = 0.75, SZ0 = 28 + T / 2;
+  for (let k = 0; k < 15; k++) { const s = B(VX2 - T - 27.5, RISE * (k + 1), TREAD, oak, 27.5, PLV, SZ0 + k * TREAD); s.userData.solid = true; s.userData.plant = 'vstair'; }
+
+  // ---- first floor (S block + W block = an L wrapping the SW; the NE stays one storey) ----
+  const U = (w, h, d, c, x, y, z) => box(w, h, d, c, x, y, z, upperV);
+  const slab = (x1, x2, z1, z2) => { U(x2 - x1, 0.5, z2 - z1, concrete, x1, GFT - 0.5, z1); U(x2 - x1, 0.04, z2 - z1, oxide, x1, GFT, z1); };
+  slab(21 - T / 2, VX2, VZ1, 28 + T / 2); slab(21 - T / 2, 27.5, 28 + T / 2, 40); slab(21 - T / 2, VX2, SZ0 + 15 * TREAD, VZ2); slab(14 - T / 2, 21 - T / 2, 38 - T / 2, VZ2);
+  const Wu = (axis, fixed, from, to, gaps = []) => Wv(axis, fixed, from, to, FFW, gaps, upperV);
+  const sE = wv(23, 5.5, 2.5, 4.5, GFT);  Wu('x', VZ1, 21 - T / 2, VX2, [sE]);  glaze('x', VZ1, sE, -1, 1.5, upperV);   // study, east
+  const sS1 = wv(21, 3, 4.5, 2.5, GFT), sS2 = {a: 31, b: 36, lo: GFT + 0.8, hi: GFT + 5.5}, b3S = wv(44.5, 3, 5.5, 2, GFT);
+  Wu('z', VX2 - T, VZ1 + T, VZ2 - T, [sS1, sS2, b3S]);  for (const o of [sS1, sS2, b3S]) glaze('z', VX2 - T, o, 1, 2.5, upperV);
+  const bvW = wv(16, 3, 5.5, 2, GFT), b3W = wv(23, 4, 2.5, 4.5, GFT);
+  Wu('x', VZ2 - T, 14 - T / 2, VX2, [bvW, b3W]);  for (const o of [bvW, b3W]) glaze('x', VZ2 - T, o, 1, 2.5, upperV);
+  const sN = wv(20, 5, 2.5, 4.5, GFT), cN1 = wv(29, 4.5, 2.5, 5, GFT), cN2 = wv(34.5, 3, 2.5, 5, GFT);
+  Wu('z', 21 - T / 2, VZ1 + T, 38 - T / 2, [sN, cN1, cN2]);  for (const o of [sN, cN1, cN2]) glaze('z', 21 - T / 2, o, -1, 0, upperV);  // overlooks courtyard
+  const cW = wv(15, 4.5, 2.5, 5, GFT);  Wu('x', 38 - T / 2, 14 - T / 2, 21 - T / 2, [cW]);  glaze('x', 38 - T / 2, cW, -1, 0, upperV);
+  const tD = dv(39, 3, GFT), tV = wv(47, 2, 5.5, 2, GFT);  Wu('z', 14 - T / 2, 38 - T / 2, VZ2 - T, [tD, tV]);  glaze('z', 14 - T / 2, tV, -1, 0, upperV);
+  Wu('x', 28 - T / 2, 21 + T / 2, VX2 - T, [dv(22.5, 3, GFT)]);                    // study door
+  Wu('x', 42 - T / 2, 21 + T / 2, VX2 - T, [dv(22.5, 3, GFT)]);                    // Bedroom-3 door
+  Wu('x', 44 - T / 2, 14 + T / 2, 21 - T / 2, [dv(15, 2.5, GFT)]);                 // bath door
+  Wu('z', 21 - T / 2, 42 - T / 2, VZ2 - T);                                        // bath | Bedroom-3
+  U(0.1, 3, 40 - SZ0, glass, 27.45, GFT, SZ0);  U(0.25, 0.2, 40 - SZ0, teak, 27.4, GFT + 3, SZ0);   // rail around the stair opening
+
+  // ---- roofs ----
+  const R = (w, h, d, c, x, y, z) => box(w, h, d, c, x, y, z, roofV);
+  // living + pooja: Mangalore-tile lean-to, high at the courtyard side, sloping down to the NORTH
+  { const xHi = 14.4, yHi = 15.6, xLo = 2.6, k = (yHi - (GFT + 0.2)) / (xHi - VX1), yLo = GFT + 0.2 - (VX1 - xLo) * k;
+    const a = Math.atan(k), len = (xHi - xLo) / Math.cos(a);
+    const p = new THREE.Mesh(new THREE.BoxGeometry(len, 0.35, 38.6 - 16), tileMat);
+    p.rotation.z = a; p.position.set((xHi + xLo) / 2, (yHi + yLo) / 2 + 0.2, (38.6 + 16) / 2); p.castShadow = p.receiveShadow = true; roofV.add(p);
+    const gable = new THREE.Shape([new THREE.Vector2(VX1, GFT), new THREE.Vector2(14, GFT), new THREE.Vector2(14, yHi - 0.15), new THREE.Vector2(VX1, GFT + 0.2)]);
+    for (const z of [VZ1, 38 - T / 2]) { const g = new THREE.Mesh(new THREE.ExtrudeGeometry(gable, {depth: T, bevelEnabled: false}), mat(lime)); g.position.z = z; g.castShadow = true; roofV.add(g); }
+    const c = new THREE.Group(); c.userData.plant = 'clere'; roofV.add(c);                 // louvred clerestory facing south
+    for (let z = VZ1; z <= 38; z += 3.5) box(0.4, yHi - GFT, 0.4, darkTeak, 13.8, GFT, Math.min(z, 37.6), c);
+    for (let y = GFT + 0.5; y < yHi - 0.3; y += 0.45) box(0.08, 0.06, 21, darkTeak, 13.95, y, VZ1, c).rotation.z = 0.5;
+  }
+  // east verandah: tile lean-to sloping down to the EAST
+  { const hi = 11.3, lo = 9.4, run = VZ1 - 9.3, a = Math.atan2(hi - lo, run), len = run / Math.cos(a);
+    const s = new THREE.Mesh(new THREE.BoxGeometry(VX2 - VX1 + 1.5, 0.3, len), tileMat);
+    s.rotation.x = -a; s.position.set((VX1 + VX2) / 2, (hi + lo) / 2 + 0.15, VZ1 - run / 2); s.castShadow = true; roofV.add(s); }
+  // flat slabs: dining (one storey), NW terrace (one storey), first-floor roof; parapets
+  R(7.4, 0.5, 11, concrete, 14 - T / 2 + 0.4, GFT - 0.5, VZ1);  R(7, 2.5, 0.5, lime, 14.4, GFT, VZ1);
+  R(10, 0.5, VZ2 - 38 + T / 2, concrete, VX1, GFT - 0.5, 38 - T / 2);  R(10, 0.04, VZ2 - 38, 0xd8d2c4, VX1, GFT, 38);
+  { const g = new THREE.Group(); g.userData.plant = 'vterrace'; roofV.add(g);
+    box(0.5, 3, VZ2 - 38, lime, VX1, GFT, 38, g);  box(10, 3, 0.5, lime, VX1, GFT, VZ2 - 0.5, g);
+    for (const z of [41, 48]) box(0.15, 5, 0.15, charcoal, 8, GFT, z, g);  box(0.05, 0.05, 7, 0xdddddd, 8.05, GFT + 4.8, 41, g); }
+  R(VX2 - 21 + T / 2, 0.5, VZ2 - VZ1, concrete, 21 - T / 2, FFT, VZ1);  R(7, 0.5, VZ2 - 38 + T / 2, concrete, 14 - T / 2, FFT, 38 - T / 2);
+  for (const [w, d, x, z] of [[VX2 - 21 + T / 2, 0.5, 21 - T / 2, VZ1], [0.5, VZ2 - VZ1, VX2 - 0.5, VZ1], [VX2 - 14 + T / 2, 0.5, 14 - T / 2, VZ2 - 0.5],
+                              [0.5, 38 - VZ1, 21 - T / 2, VZ1], [7, 0.5, 14 - T / 2, 38 - T / 2], [0.5, VZ2 - 38, 14 - T / 2, 38]])
+    R(w, 3, d, lime, x, FFT + 0.5, z);
+  { const g = new THREE.Group(); g.userData.plant = 'tank'; roofV.add(g);                    // overhead tank on the SW corner
+    box(4.4, 1.5, 4.4, concrete, 25.8, FFT + 0.5, 45.8, g);
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 4.2, 20), mat(0x2f3338)); t.position.set(28, FFT + 4.1, 48); t.castShadow = true; g.add(t); }
+}
+// ---- furniture (simple, placed to Vastu) ----
+{
+  const F = (g, w, h, d, c, x, y, z) => box(w, h, d, c, x, y, z, g);
+  const y = PLV;
+  let g = itemV('pooja');                                              // shelf mandapam on the east wall + lamps
+  F(g, 4, 2.6, 1.3, teak, 4.75 + 0.1, y, VZ1 + T);  F(g, 4, 0.3, 1.5, darkTeak, 4.75, y + 5.6, VZ1 + T);
+  for (const x of [5.4, 8.1]) F(g, 0.2, 3, 0.2, darkTeak, x, y + 2.6, VZ1 + 1.6);
+  for (const x of [5.6, 7.6]) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), new THREE.MeshStandardMaterial({color: 0xfff1cc, emissive: 0xffd98a, emissiveIntensity: 0.6})); l.position.set(x, y + 2.85, VZ1 + 1.4); g.add(l); }
+  g = itemV('vsofa');                                                  // living: sofa on the west wall, facing east
+  F(g, 7, 1.3, 2.8, 0x6d7077, 5.5, y, 34.4);  F(g, 7, 1.8, 0.7, 0x9aa0a6, 5.5, y + 1.3, 36.5);
+  F(g, 3, 1.2, 3.5, darkTeak, 7.5, y, 29.5);                             // coffee table
+  F(g, 7, 0.04, 8, 0xd9cdb8, 5.5, y + 0.06, 28.4);                     // rug
+  g = itemV('oonjal');                                                 // swing
+  F(g, 4.5, 0.3, 2, teak, 5.2, y + 1.6, 25.5);
+  for (const x of [5.4, 9.4]) for (const z of [25.7, 27.3]) F(g, 0.06, GFT - y - 1.9, 0.06, 0x555555, x, y + 1.9, z);
+  g = itemV('vdining');                                                // dining table + 6 seats
+  F(g, 3.2, 2.5, 5.5, teak, 15.9, y, 19.7);
+  for (const z of [20.2, 22.1, 24]) for (const x of [14.7, 19.3]) F(g, 1.1, 1.5, 1.2, darkTeak, x, y, z);
+  g = itemV('vkitchen');                                               // L counter: east wall (sink NE, stove SE) + south wall
+  F(g, VX2 - T - 21.4, 2.8, 2, 0x55575b, 21.4, y, VZ1 + T);  F(g, VX2 - T - 21.4, 0.15, 2.1, 0xd9d4c7, 21.4, y + 2.8, VZ1 + T);
+  F(g, 2, 2.8, 5, 0x55575b, VX2 - T - 2, y, VZ1 + T + 2);
+  F(g, 2, 0.3, 1.4, 0x9aa0a6, 22.2, y + 2.8, VZ1 + T + 0.3);           // sink (NE of the kitchen)
+  F(g, 2.6, 0.25, 1.6, 0x18191b, 26.3, y + 2.95, VZ1 + T + 0.2);       // stove (cook faces east)
+  F(g, 2.4, 6, 2.4, 0xd9dcdf, VX2 - T - 2.4, y, 25);                   // fridge (SW of the kitchen)
+  F(g, VX2 - T - 21.4, 1.8, 1.2, 0xe9e4dc, 21.4, y + 7.6, VZ1 + T);    // overhead cabinets, above the window
+  const bed = (kind, parent, yb, x1, x2, z1, z2, headX) => {           // bed with its head at x = headX (south wall)
+    const k = itemV(kind, parent);
+    F(k, x2 - x1, 1.2, z2 - z1, walnut, x1, yb, z1);  F(k, x2 - x1 - 0.1, 0.7, z2 - z1 - 0.1, linen, x1 + 0.05, yb + 1.2, z1 + 0.05);
+    F(k, (x2 - x1) * 0.6, 0.25, z2 - z1 + 0.1, 0x7a4f9a, x1, yb + 1.9, z1 - 0.05);
+    F(k, 0.3, 4, z2 - z1 + 0.6, 0x8a7b6a, headX - 0.3, yb, z1 - 0.3);
+    for (let z = z1 + 0.3; z < z2 - 1; z += (z2 - z1) / 2) F(k, 1.1, 0.5, (z2 - z1) / 2 - 0.5, 0xffffff, headX - 1.5, yb + 1.9, z);
+  };
+  bed('vmaster', furnV, y, 23.8, VX2 - T, 42.2, 47.4, VX2 - T);        // master: head to the south
+  g = itemV('wardrobe');  F(g, VX2 - T - 26.5, 7, 2, 0xc89a64, 26.5, y, VZ2 - T - 2);     // wardrobe on the west wall
+  bed('vguest', furnV, y, 7.6, 14 - T / 2, 42.4, 45.2, 14 - T / 2);    // guest: head to the south (passage) wall
+  // first floor
+  g = itemV('vstudy', furnUpV);  F(g, 6, 2.5, 2.2, walnut, 23, GFT, VZ1 + T + 0.3);  F(g, 1.6, 1.6, 1.6, 0x3b3f45, 25, GFT, VZ1 + T + 3);
+  bed('vbed3', furnUpV, GFT, 23.8, VX2 - T, 44.2, 49.4, VX2 - T);
+}
+// ---- labels ----
+{
+  const L = (text, x, y, z, size = 1.3, c = '#1d2430') => label(text, V(x, y, z), c, roomsV, size);
+  L('Pooja · NE · 5×5', 6.5, PLV + 3.5, 19.5, 1.1, '#7a2433');
+  L('Living · N · 10×21', 9, PLV + 3, 31);  L('Dining · E · 7×11', 17.5, PLV + 3, 22.5);  L('Kitchen · SE · 10×11', 26, PLV + 3, 22.5);
+  L('Courtyard · centre (open sky)', 17.5, PLV + 4.5, 33, 1.2, '#0e7490');
+  L('Stairs · S (E→W)', 29, PLV + 5, 34, 1.1);  L('Store · S', 24, PLV + 3, 37, 1.1);
+  L('Master bedroom · SW · 10×11', 26, PLV + 3, 45.5);  L('Bath · W', 17.5, PLV + 3, 47.5, 1.1);  L('Passage', 17.5, PLV + 2, 41, 1);
+  L('Guest bedroom · NW · 10×13', 9, PLV + 3, 42);  L('Bath · NW', 7, PLV + 3, 48.5, 1.1);
+  L('Thinnai verandah · E', 17.5, 4.5, 13.5);  L('Forecourt · car in SE', 24.5, 6, 4.5, 1.1);  L('Main gate (NE half)', 13, 7, -0.5, 1.1, '#7a2433');
+  L('Main door · east', 12.25, PLV + 9.8, VZ1 - 0.8, 1.1, '#7a2433');  L('Tulsi', 3.5, 6, 7.8, 1);  L('Sump · NE', 2.8, 2.2, 2.8, 1);  L('Septic · NW', 2.1, 2.2, 54, 1);
+  L('1F · Study · SE', 26, GFT + 4, 22.5, 1.1, '#5b6573');  L('1F · Bedroom-3 · SW', 26, GFT + 4, 46.5, 1.1, '#5b6573');  L('1F · Bath · W', 17.5, GFT + 4, 47.5, 1, '#5b6573');
+  L('Terrace · NW (drying)', 9, GFT + 4, 44.5, 1.1, '#5b6573');  L('Water tank · SW', 28, FFT + 8, 48, 1.1, '#5b6573');
+  const D = (t, x, z) => label(t, V(CX + x, 2, z), '#b45309', labels, 1.5);   // compass
+  D('N', -3.5, PLOT_D / 2);  D('S', PLOT_W + 5, PLOT_D / 2 + 12);  D('E', PLOT_W / 2, -10);  D('W', PLOT_W / 2, PLOT_D + 4);
+  label('New home · Option C (Vastu)', V(CX + PLOT_W / 2, FFT + 14, PLOT_D / 2), '#15803d', labels, 2.2);
+  label('SIDE ROAD · 10 ft', V(CX + PLOT_W + 5, 1.5, PLOT_D / 2), '#5b6573');
+}
+
 // ---------- STREET SURROUNDINGS: coconut palms (like the Look Around photo) and street lights ----------
 const streetLights = [];
 function palm(x, z, h = 26, lean = 0.12){
@@ -782,9 +1049,9 @@ function streetLight(x, z, facing = 1){
   const l = new THREE.PointLight(0xffc98a, 0, 0, 2); l.position.set(x, 20.5, z + facing * 4.6); l.userData.base = 900; scene.add(l);
   streetLights.push({l, headMat});
 }
-for (let x = -150; x <= 70; x += 23) palm(x + (x % 3) * 2, -22 - (Math.abs(x) % 7), 22 + Math.abs(x % 9));   // across the front road
+for (let x = -196; x <= 70; x += 23) palm(x + (x % 3) * 2, -22 - (Math.abs(x) % 7), 22 + Math.abs(x % 9));   // across the front road
 for (const [x, z] of [[-55, 4], [-49, 44], [-58, 70], [8, 70], [-118, 64], [-30, 74]]) palm(x, z, 26, 0.18);
-for (let x = -140; x <= 60; x += 40) streetLight(x, -17.5, 1);
+for (let x = -180; x <= 60; x += 40) streetLight(x, -17.5, 1);
 
 // ---------- NIGHT: room lights, warm windows, glowing lamps ----------
 const nightLights = [];
@@ -797,6 +1064,9 @@ for (const X of [NEW_X + SIDE, NEW3_X + SIDE]) {
   roomLight(X + 25, PLINTH + 8.5, 42);              // kitchen
   roomLight(X + 15, 9.2, 14, 90);                   // sit-out
 }
+for (const [x, y, z, b] of [[9, 9, 30, 120], [17.5, 9, 22, 90], [26, 8.5, 22.5, 100], [17.5, 9, 33, 70], [26, 8.5, 45.5, 100],
+                            [9, 8.5, 42, 90], [17.5, 9, 41, 50], [17.5, 8, 13.5, 80], [26, 19, 22.5, 90], [26, 19, 46.5, 90], [24, 19, 34, 50]])
+  roomLight(CX + x, y, z, b);                       // Option C (Vastu)
 roomLight(SIDE + 10, PLINTH + 8.5, 27, 110);         // current home
 roomLight(SIDE + 25, PLINTH + 8.5, 27, 80);
 const glowMats = [];
@@ -838,14 +1108,14 @@ setTime(hour);
 
 // ---------- UI ----------
 const views = {
-  vIso:   {pos:[-120, 115, -100]},
-  vInside:{pos:[-29, 160, -18], hide:true},
-  vFront: {pos:[-31, 16, -150]},
-  vTop:   {pos:[-31, 260, PLOT_D/2+0.01]},
-  vSide:  {pos:[-200, 16, PLOT_D/2]},
+  vIso:   {pos:[-160, 135, -125]},
+  vInside:{pos:[-50, 200, -18], hide:true},
+  vFront: {pos:[-52, 18, -185]},
+  vTop:   {pos:[-52, 320, PLOT_D/2+0.01]},
+  vSide:  {pos:[-250, 18, PLOT_D/2]},
 };
 const btn = id => document.getElementById(id);
-const ROOFS = [roof, roof2, roof3], UPPERS = [upper, upper2, upper3];
+const ROOFS = [roof, roof2, roof3, roofV], UPPERS = [upper, upper2, upper3, upperV];
 function setVis(id, obj, v){ for (const o of [].concat(obj)) o.visible = v; btn(id).classList.toggle('on', v); }
 // smooth camera flights
 let fly = null;
@@ -875,13 +1145,23 @@ for (const [id,obj] of [['bRoof',ROOFS],['bUpper',UPPERS],['bLabels',labels],['b
 camera.position.set(...views.vIso.pos); controls.target.copy(center); controls.update();
 
 // Go-to: whole houses and eye-level room views
-const HX = {C: SIDE, A: NEW_X + SIDE, B: NEW3_X + SIDE};
+const HX = {C: SIDE, A: NEW_X + SIDE, B: NEW3_X + SIDE, V: CX + SIDE};
 const UP = FL2 - PLINTH;
 function goTo(key){
   const [h, room] = key.split('-'), X = HX[h];
   if (btn('bGround').classList.contains('on')) btn('bGround').click();          // inside views need full height
   if (!room) { flyTo([X - 18, 32, -22], [X + 15, 6, 32], 'orbit'); return; }
   if (room === 'bed2') setVis('bUpper', UPPERS, true);
+  if (h === 'V') {                                                             // Option C rooms (plot coords from CX)
+    const P = (x, y, z) => [CX + x, y, z];
+    const RV = {
+      living:  [P(12.5, 7, 35), P(6.5, 5, 20.5)],                              // looking east at the pooja
+      court:   [P(17.5, 7.2, 20), P(17.5, 5, 34)],
+      kitchen: [P(23, 7, 27), P(27, 4.2, 18)],
+      master:  [P(22.5, 7, 41.5), P(29.5, 4, 46.5)],
+    }[room];
+    flyTo(...RV, 'street'); return;
+  }
   const R = {
     living: [[X + 17.5, PLINTH + 5.5, 33.5], [X + 6, PLINTH + 7, 24]],
     bed1:   [[X + 21.2, PLINTH + 5.2, 31.2], [X + 27.5, PLINTH + 3, 23]],
@@ -891,8 +1171,8 @@ function goTo(key){
 }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => goTo(b.dataset.go));
 // house filter: show all, or only house 1 (current), 2 (Option A) or 3 (Option B)
-const houseOf = x => x >= -11 ? 'C' : x > -60 ? 'A' : 'B';          // plots: current ≥ 0, A −42…−10, B −94…−62
-const HOUSE_ROOTS = {C: [property], A: [copy], B: [copy3]};
+const houseOf = x => x >= -11 ? 'C' : x > -60 ? 'A' : x > -97 ? 'B' : 'V';   // plots: current ≥ 0, A −42…−10, B −94…−62, C (Vastu) −136…−104
+const HOUSE_ROOTS = {C: [property], A: [copy], B: [copy3], V: [vas]};
 const tagged = [];                                                   // labels, dimension lines and room lights, by house
 for (const o of labels.children) {
   let x = o.position.x;
@@ -901,7 +1181,7 @@ for (const o of labels.children) {
 }
 for (const l of nightLights) tagged.push([l, houseOf(l.position.x)]);
 function showHouses(which){
-  for (const k of ['C', 'A', 'B']) for (const r of HOUSE_ROOTS[k]) r.visible = which === 'all' || which === k;
+  for (const k of ['C', 'A', 'B', 'V']) for (const r of HOUSE_ROOTS[k]) r.visible = which === 'all' || which === k;
   for (const [o, k] of tagged) o.visible = which === 'all' || which === k;
   document.querySelectorAll('[data-show]').forEach(b => b.classList.toggle('on', b.dataset.show === which));
   if (which !== 'all') goTo(which); else flyTo(views.vIso.pos, center, 'orbit');
@@ -1056,7 +1336,7 @@ function walk(dist){                                    // move along the ground
     camera.position.set(nx, floor + EYE, nz);
   }
 }
-window.HOUSE = {camera, setYaw: v => { yaw = v; pitch = 0; }, get yaw(){ return yaw; }, get street(){ return street; }, get fly(){ return !!fly; }, held, walk: d => walk(d)};   // handy for debugging in the console
+window.HOUSE = {camera, controls, flyTo: (p, t, m) => flyTo(p, t, m), setYaw: v => { yaw = v; pitch = 0; }, get yaw(){ return yaw; }, get street(){ return street; }, get fly(){ return !!fly; }, held, walk: d => walk(d)};   // handy for debugging in the console
 let lastT = performance.now();
 function stepWalk(){
   const now = performance.now(), dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
@@ -1246,7 +1526,7 @@ function updateHover(){
   mouse.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(mouse, camera);
   let found = null;
-  for (const hit of ray.intersectObjects([copy, copy3].filter(o => o.visible), true)) {
+  for (const hit of ray.intersectObjects([copy, copy3, vas].filter(o => o.visible), true)) {
     if (!hit.object.visible) continue;
     let o = hit.object; while (o && !o.userData.plant) o = o.parent;
     if (o && o.visible) { found = PLANTS[o.userData.plant]; break; }
@@ -1260,13 +1540,13 @@ function updateHover(){
 }
 // trees toggle (all plant/tree groups in the new homes)
 const greenery = [], PLANT_KINDS = new Set(['neem','mast','honge','bougain','ixora','areca','snake','bamboo','greenwall']);
-for (const root of [copy, copy3]) root.traverse(o => { if (PLANT_KINDS.has(o.userData.plant)) greenery.push(o); });
-const FURN = [furn2, furnUp, furn3, furnUp3];
+for (const root of [copy, copy3, vas]) root.traverse(o => { if (PLANT_KINDS.has(o.userData.plant)) greenery.push(o); });
+const FURN = [furn2, furnUp, furn3, furnUp3, furnV, furnUpV];
 btn('bFurn').onclick = () => setVis('bFurn', FURN, !furn2.visible);
 btn('bTrees').onclick = () => setVis('bTrees', greenery, !greenery[0].visible);
 // see-through walls: thin vertical pieces (walls, gables, compound) go ~85% transparent
 const xray = [];
-for (const root of [house, house2, house3, roof, roof2, roof3]) root.traverse(o => {
+for (const root of [house, house2, house3, roof, roof2, roof3, houseV, upperV, roofV]) root.traverse(o => {
   if (!o.isMesh || o.material.transparent) return;
   for (let p = o; p; p = p.parent) if (p.userData.plant || p.userData.solid || p.userData.furn) return;
   const g = o.geometry, P = g.parameters || {};
@@ -1288,7 +1568,7 @@ btn('bPanel').onclick = () => {
 function fit(){ camera.aspect = app.clientWidth/app.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(app.clientWidth, app.clientHeight); }
 addEventListener('resize', fit);
 (function loop(){
-  roomLabels.visible = rooms2.visible = rooms3.visible = labels.visible && !upper.visible;
+  roomLabels.visible = rooms2.visible = rooms3.visible = roomsV.visible = labels.visible && !upper.visible;
   if (fly) {
     const k = Math.min(1, (performance.now() - fly.s) / 800), e = k * k * (3 - 2 * k);
     camera.position.lerpVectors(fly.p0, fly.p1, e);
